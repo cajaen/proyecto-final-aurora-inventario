@@ -8,4 +8,7 @@ urlpatterns = [
     path("productos/", views.product_list, name="product_list"),
     path("productos/nuevo/", views.product_create, name="product_create"),
     path("productos/<int:pk>/", views.product_detail, name="product_detail"),
+    path("productos/<int:pk>/editar/", views.product_update, name="product_update"),
+    path("productos/<int:pk>/desactivar/", views.product_archive, name="product_archive"),
+    path("categorias/", views.category_manage, name="category_manage"),
 ]

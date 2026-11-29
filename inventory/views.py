@@ -1,11 +1,15 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
+from accounts.models import AuditEvent
+from accounts.permissions import require_manager
 from movements.models import StockMovement
 from suppliers.models import Supplier
 
-from .forms import ProductForm
+from .forms import CategoryForm, ProductForm
 from .models import Category, Product
 
 
@@ -63,10 +67,51 @@ def product_detail(request, pk):
 
 @login_required
 def product_create(request):
+    require_manager(request.user)
     form = ProductForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         product = form.save()
+        AuditEvent.objects.create(user=request.user, action="create_product", resource="Product", resource_id=str(product.pk))
+        messages.success(request, f"El producto {product.name} fue creado.")
         return redirect(product)
     return render(request, "inventory/product_form.html", {"form": form, "title": "Nuevo producto"})
+
+
+@login_required
+def product_update(request, pk):
+    require_manager(request.user)
+    product = get_object_or_404(Product, pk=pk)
+    form = ProductForm(request.POST or None, request.FILES or None, instance=product)
+    if request.method == "POST" and form.is_valid():
+        product = form.save()
+        AuditEvent.objects.create(user=request.user, action="update_product", resource="Product", resource_id=str(product.pk))
+        messages.success(request, f"Los cambios de {product.name} fueron guardados.")
+        return redirect(product)
+    return render(request, "inventory/product_form.html", {"form": form, "title": "Editar producto", "product": product})
+
+
+@login_required
+@require_POST
+def product_archive(request, pk):
+    require_manager(request.user)
+    product = get_object_or_404(Product, pk=pk)
+    product.is_active = False
+    product.save(update_fields=["is_active", "updated_at"])
+    AuditEvent.objects.create(user=request.user, action="archive_product", resource="Product", resource_id=str(product.pk))
+    messages.success(request, f"{product.name} fue desactivado sin eliminar su historial.")
+    return redirect("inventory:product_list")
+
+
+@login_required
+def category_manage(request):
+    require_manager(request.user)
+    form = CategoryForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        category = form.save()
+        AuditEvent.objects.create(user=request.user, action="create_category", resource="Category", resource_id=str(category.pk))
+        messages.success(request, f"La categoría {category.name} fue creada.")
+        return redirect("inventory:category_manage")
+    categories = Category.objects.select_related("parent").order_by("parent__name", "name")
+    return render(request, "inventory/category_manage.html", {"form": form, "categories": categories})
 
 # Create your views here.

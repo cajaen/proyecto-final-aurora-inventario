@@ -24,6 +24,7 @@ from inventory.views import dashboard
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('cuentas/', include('django.contrib.auth.urls')),
+    path('usuarios/', include('accounts.urls')),
     path('', dashboard, name='dashboard'),
     path('inventario/', include('inventory.urls')),
     path('proveedores/', include('suppliers.urls')),

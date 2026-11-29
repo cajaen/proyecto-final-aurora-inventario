@@ -23,3 +23,11 @@
 - Propuesta aceptada: documentos con varias líneas, guardado en borrador y confirmación explícita.
 - Salvaguardas: productos no repetidos, variación distinta de cero, transacciones atómicas y rechazo de saldo negativo.
 - Validación: pruebas de entrada confirmada, salida rechazada sin cambios, acceso a formularios y restricción para auditor.
+
+## 29 de noviembre de 2026 · Administración y reportes
+
+- Rol asistido: desarrollador y revisor funcional.
+- Historias relacionadas: HU-01, HU-02, HU-03 y HU-06.
+- Cambios aceptados: usuarios con roles, mantenimiento de catálogo, proveedores asociados, filtros y CSV.
+- Decisión de facilidad de uso: agregar un iniciador de doble clic que conserva los datos existentes.
+- Validación: diagnóstico de Django, pruebas de permisos, edición, creación de proveedores y exportación.

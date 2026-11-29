@@ -10,6 +10,7 @@
     </div>
   </div>
   <div class="detail-panel">
+    <div class="detail-actions"><a class="secondary-button" href="{% url 'inventory:product_update' product.pk %}"><i data-lucide="pencil"></i>Editar</a>{% if product.is_active %}<form method="post" action="{% url 'inventory:product_archive' product.pk %}" onsubmit="return confirm('¿Desactivar este producto?');">{% csrf_token %}<button class="secondary-button danger-button" type="submit"><i data-lucide="archive"></i>Desactivar</button></form>{% endif %}</div>
     <span class="eyebrow">{{ product.category.name }}</span><h1>{{ product.name }}</h1><p class="product-sku">{{ product.sku }}{% if product.barcode %} · {{ product.barcode }}{% endif %}</p>
     <div class="detail-price"><strong>${{ product.price }}</strong><span>Costo ${{ product.cost }}</span></div>
     <p class="detail-description">{{ product.description|default:'Producto sin descripción adicional.' }}</p>

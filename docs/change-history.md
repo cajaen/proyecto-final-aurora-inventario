@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.3.0 · 29 de noviembre de 2026
+
+- Iniciador de Windows mediante doble clic.
+- Creación de usuarios con roles desde la aplicación.
+- Edición y desactivación segura de productos.
+- Administración visual de categorías.
+- Creación, edición y detalle de proveedores con productos asociados.
+- Reportes filtrables y exportación CSV con codificación compatible con Excel.
+- Pruebas de permisos, gestión y exportaciones.
+
 ## 0.2.0 · 29 de noviembre de 2026
 
 - Formularios de entrada y salida con múltiples productos.
