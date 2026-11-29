@@ -39,3 +39,12 @@
 - Cambios aceptados: PDF generado en el servidor, límite de imágenes y controles configurables para HTTPS.
 - Decisión humana pendiente: proveedor de alojamiento y base de datos definitiva.
 - Validación: documento con firma PDF, revisión de despliegue y conjunto completo de pruebas.
+
+## 29 de noviembre de 2026 · Despliegue reproducible
+
+- Rol asistido: ingeniero de plataforma y revisor operativo.
+- Historia relacionada: HU-07.
+- Propuesta aceptada: contenedor Linux, PostgreSQL, Gunicorn, WhiteNoise y Blueprint de Render.
+- Controles: proceso sin privilegios, secretos por entorno, diagnóstico de salud y volúmenes locales persistentes.
+- Limitación documentada: los archivos subidos requieren almacenamiento persistente en un entorno público.
+- Validación: pruebas de salud y administrador inicial, recolección estática, diagnóstico de producción y configuración de Compose.

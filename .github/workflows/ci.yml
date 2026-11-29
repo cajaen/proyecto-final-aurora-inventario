@@ -21,3 +21,13 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: pytest
+      - run: python manage.py collectstatic --noinput
+      - name: Revisar configuración de producción
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_SECRET_KEY: deployment-check-only-secret-key-with-more-than-fifty-random-characters-8642
+          DJANGO_SECURE_SSL_REDIRECT: "1"
+          DJANGO_HSTS_SECONDS: "31536000"
+        run: python manage.py check --deploy --fail-level ERROR
+      - name: Construir imagen de producción
+        run: docker build --tag aurora-inventario:test .

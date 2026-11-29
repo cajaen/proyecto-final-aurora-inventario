@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 1.0.0 · 29 de noviembre de 2026
+
+- Contenedor de producción ejecutado como usuario sin privilegios.
+- PostgreSQL configurable mediante `DATABASE_URL`.
+- Gunicorn y WhiteNoise para servidor y archivos estáticos.
+- Docker Compose con volúmenes persistentes.
+- Blueprint de Render con base de datos y secretos administrados.
+- Verificación de salud que comprueba la conexión a la base.
+- Creación idempotente y segura del administrador inicial.
+- Integración continua ampliada con archivos estáticos y diagnóstico de despliegue.
+
 ## 0.4.0 · 29 de noviembre de 2026
 
 - Reporte PDF multipágina con existencias, movimientos, filtros y valorización.
