@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>{% block title %}Inventario Aurora{% endblock %}</title>
+  <title>{% block title %}Mercadex · Inventario{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,13 +21,14 @@
       <aside class="sidebar glass-panel" id="sidebar">
         <a class="brand" href="{% url 'dashboard' %}">
           <span class="brand-mark"><i data-lucide="boxes"></i></span>
-          <span><strong>Aurora</strong><small>Inventario</small></span>
+          <span><strong>Mercadex</strong><small>Control de mercancía</small></span>
         </a>
         <nav class="nav-list" aria-label="Navegación principal">
           <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i data-lucide="layout-dashboard"></i><span>Resumen</span></a>
           <a href="{% url 'inventory:product_list' %}" class="{% if request.resolver_match.app_name == 'inventory' %}active{% endif %}"><i data-lucide="package-search"></i><span>Catálogo</span></a>
+          <a href="{% url 'inventory:lot_list' %}" class="{% if request.resolver_match.url_name == 'lot_list' or request.resolver_match.url_name == 'lot_detail' %}active{% endif %}"><i data-lucide="calendar-clock"></i><span>Lotes y vigencia</span></a>
           <a href="{% url 'suppliers:supplier_list' %}" class="{% if request.resolver_match.app_name == 'suppliers' %}active{% endif %}"><i data-lucide="truck"></i><span>Proveedores</span></a>
-          <a href="{% url 'movements:movement_list' %}" class="{% if request.resolver_match.app_name == 'movements' %}active{% endif %}"><i data-lucide="arrow-left-right"></i><span>Entradas y salidas</span></a>
+          <a href="{% url 'movements:movement_list' %}" class="{% if request.resolver_match.app_name == 'movements' %}active{% endif %}"><i data-lucide="arrow-left-right"></i><span>Recepciones y salidas</span></a>
           <a href="{% url 'reports:report_index' %}" class="{% if request.resolver_match.app_name == 'reports' %}active{% endif %}"><i data-lucide="chart-no-axes-combined"></i><span>Reportes</span></a>
           {% if user.is_superuser %}<a href="{% url 'accounts:user_list' %}" class="{% if request.resolver_match.app_name == 'accounts' %}active{% endif %}"><i data-lucide="users"></i><span>Usuarios</span></a>{% endif %}
         </nav>

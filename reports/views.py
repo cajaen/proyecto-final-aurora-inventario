@@ -1,11 +1,12 @@
 import csv
+from datetime import date, timedelta
 from html import escape
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render
 
-from inventory.models import Category, Product
+from inventory.models import Category, Lot, Product
 from movements.models import StockMovement
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter, landscape
@@ -16,7 +17,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 def filtered_data(request):
     products = Product.objects.select_related("category").prefetch_related("stock_levels")
-    movements = StockMovement.objects.select_related("product", "location", "user")
+    movements = StockMovement.objects.select_related("product", "location", "lot", "user")
     category = request.GET.get("category", "").strip()
     kind = request.GET.get("kind", "").strip()
     date_from = request.GET.get("from", "").strip()
@@ -38,6 +39,13 @@ def report_index(request):
     products, movements, filters = filtered_data(request)
     low_stock = [product for product in products if product.is_low_stock]
     inventory_value = sum(product.current_stock * product.cost for product in products)
+    expiring_lots = Lot.objects.filter(
+        expiration_date__range=(date.today(), date.today() + timedelta(days=30)),
+        stock_by_location__quantity__gt=0,
+    ).select_related("product").distinct()
+    expired_lots = Lot.objects.filter(
+        expiration_date__lt=date.today(), stock_by_location__quantity__gt=0
+    ).select_related("product").distinct()
     return render(
         request,
         "reports/report_index.html",
@@ -50,6 +58,8 @@ def report_index(request):
             "categories": Category.objects.filter(is_active=True),
             "kinds": StockMovement.Kind.choices,
             "filters": filters,
+            "expiring_lots": expiring_lots,
+            "expired_lots": expired_lots,
         },
     )
 
@@ -58,10 +68,10 @@ def report_index(request):
 def export_movements_csv(request):
     _, movements, _ = filtered_data(request)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = 'attachment; filename="movimientos_aurora.csv"'
+    response["Content-Disposition"] = 'attachment; filename="movimientos_mercadex.csv"'
     response.write("\ufeff")
     writer = csv.writer(response)
-    writer.writerow(("Fecha", "Referencia", "Tipo", "SKU", "Producto", "Ubicación", "Variación", "Usuario"))
+    writer.writerow(("Fecha", "Referencia", "Tipo", "SKU", "Producto", "Lote", "Ubicación", "Variación", "Usuario"))
     for movement in movements:
         writer.writerow(
             (
@@ -70,6 +80,7 @@ def export_movements_csv(request):
                 movement.get_kind_display(),
                 movement.product.sku,
                 movement.product.name,
+                movement.lot.code if movement.lot else "",
                 movement.location.code,
                 movement.quantity_delta,
                 movement.user.username if movement.user else "Sistema",
@@ -85,7 +96,7 @@ def export_inventory_pdf(request):
     movement_list = list(movements)
     total_value = sum(product.current_stock * product.cost for product in product_list)
     response = HttpResponse(content_type="application/pdf")
-    response["Content-Disposition"] = 'attachment; filename="reporte_inventario_aurora.pdf"'
+    response["Content-Disposition"] = 'attachment; filename="reporte_inventario_mercadex.pdf"'
     document = SimpleDocTemplate(
         response,
         pagesize=landscape(letter),
@@ -93,11 +104,11 @@ def export_inventory_pdf(request):
         leftMargin=14 * mm,
         topMargin=12 * mm,
         bottomMargin=12 * mm,
-        title="Reporte de inventario Aurora",
+        title="Reporte de inventario Mercadex",
     )
     styles = getSampleStyleSheet()
     story = [
-        Paragraph("<b>Aurora Inventario</b>", styles["Title"]),
+        Paragraph("<b>Mercadex · Control de mercancía</b>", styles["Title"]),
         Paragraph("Reporte general de existencias y movimientos", styles["Heading2"]),
         Spacer(1, 4 * mm),
         Paragraph(
@@ -128,7 +139,7 @@ def export_inventory_pdf(request):
         )
     story.append(build_table(product_rows, [24, 64, 42, 25, 25, 27, 30]))
     story.extend([Spacer(1, 6 * mm), Paragraph("<b>Movimientos</b>", styles["Heading3"])])
-    movement_rows = [["Fecha", "Referencia", "Tipo", "Producto", "Ubicación", "Variación"]]
+    movement_rows = [["Fecha", "Referencia", "Tipo", "Producto", "Lote", "Ubicación", "Variación"]]
     for movement in movement_list:
         movement_rows.append(
             [
@@ -136,11 +147,12 @@ def export_inventory_pdf(request):
                 movement.reference,
                 movement.get_kind_display(),
                 Paragraph(escape(movement.product.name), styles["BodyText"]),
+                movement.lot.code if movement.lot else "—",
                 movement.location.code,
                 str(movement.quantity_delta),
             ]
         )
-    story.append(build_table(movement_rows, [35, 36, 25, 75, 27, 25]))
+    story.append(build_table(movement_rows, [32, 33, 23, 60, 30, 24, 23]))
     document.build(story)
     return response
 

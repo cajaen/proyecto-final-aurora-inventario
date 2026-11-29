@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib.auth.models import User
@@ -7,10 +7,10 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import UserProfile
-from inventory.models import Category, Product, StockLevel, StockLocation
+from inventory.models import Category, Lot, LotStock, Product, StockLevel, StockLocation
 from suppliers.models import Supplier
 
-from .models import DocumentStatus, Entry, EntryLine, Exit, ExitLine, StockMovement
+from .models import DocumentStatus, Entry, EntryLine, Exit, ExitAllocation, ExitLine, StockMovement
 from .services import confirm_entry, confirm_exit
 
 
@@ -45,6 +45,47 @@ class MovementServiceTests(TestCase):
         ExitLine.objects.create(exit=exit_document, product=self.product, quantity=Decimal("4"))
         confirm_exit(exit_document, self.user)
         self.assertEqual(StockLevel.objects.get(product=self.product, location=self.location).quantity, Decimal("6"))
+
+    def test_confirm_exit_allocates_earliest_valid_lot_first(self):
+        self.product.shelf_life_type = Product.ShelfLifeType.EXPIRATION
+        self.product.min_dispatch_days = 3
+        self.product.save()
+        StockLevel.objects.create(product=self.product, location=self.location, quantity=Decimal("12"))
+        later = Lot.objects.create(
+            product=self.product, code="LATE", expiration_date=date.today() + timedelta(days=40)
+        )
+        earlier = Lot.objects.create(
+            product=self.product, code="EARLY", expiration_date=date.today() + timedelta(days=10)
+        )
+        LotStock.objects.create(lot=later, location=self.location, quantity=Decimal("7"))
+        LotStock.objects.create(lot=earlier, location=self.location, quantity=Decimal("5"))
+        exit_document = Exit.objects.create(
+            reference="SAL-FEFO", location=self.location, document_date=date.today(), created_by=self.user
+        )
+        line = ExitLine.objects.create(exit=exit_document, product=self.product, quantity=Decimal("6"))
+
+        confirm_exit(exit_document, self.user)
+
+        allocations = list(ExitAllocation.objects.filter(line=line).order_by("lot__expiration_date"))
+        self.assertEqual([(row.lot.code, row.quantity) for row in allocations], [("EARLY", Decimal("5")), ("LATE", Decimal("1"))])
+        earlier.stock_by_location.get(location=self.location).refresh_from_db()
+        self.assertEqual(earlier.stock_by_location.get(location=self.location).quantity, Decimal("0"))
+
+    def test_confirm_exit_rejects_expired_and_quarantined_lots(self):
+        StockLevel.objects.create(product=self.product, location=self.location, quantity=Decimal("8"))
+        expired = Lot.objects.create(
+            product=self.product, code="EXPIRED", expiration_date=date.today() - timedelta(days=1)
+        )
+        held = Lot.objects.create(product=self.product, code="HELD", control_status=Lot.ControlStatus.QUARANTINE)
+        LotStock.objects.create(lot=expired, location=self.location, quantity=Decimal("4"))
+        LotStock.objects.create(lot=held, location=self.location, quantity=Decimal("4"))
+        exit_document = Exit.objects.create(
+            reference="SAL-BLOCKED", location=self.location, document_date=date.today(), created_by=self.user
+        )
+        ExitLine.objects.create(exit=exit_document, product=self.product, quantity=Decimal("1"))
+
+        with self.assertRaisesMessage(ValidationError, "No hay existencia despachable"):
+            confirm_exit(exit_document, self.user)
 
 
 class MovementViewTests(TestCase):

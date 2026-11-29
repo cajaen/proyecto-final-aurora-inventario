@@ -20,15 +20,25 @@ class ProductForm(forms.ModelForm):
             "sku",
             "barcode",
             "name",
+            "brand",
+            "presentation",
             "description",
             "category",
             "unit",
             "cost",
             "price",
             "minimum_stock",
+            "shelf_life_type",
+            "storage_condition",
+            "min_dispatch_days",
             "is_active",
         )
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("shelf_life_type", "storage_condition", "min_dispatch_days"):
+            self.fields[name].required = False
 
     def clean(self):
         cleaned = super().clean()
@@ -37,6 +47,9 @@ class ProductForm(forms.ModelForm):
             self.add_error("image_file", "La imagen no puede superar 5 MB.")
         if image_file and cleaned.get("image_url"):
             raise forms.ValidationError("Utilice un archivo o una URL para la imagen inicial, no ambos.")
+        cleaned["shelf_life_type"] = cleaned.get("shelf_life_type") or Product.ShelfLifeType.NONE
+        cleaned["storage_condition"] = cleaned.get("storage_condition") or Product.StorageCondition.AMBIENT
+        cleaned["min_dispatch_days"] = cleaned.get("min_dispatch_days") or 0
         return cleaned
 
     def save(self, commit=True):

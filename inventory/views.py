@@ -1,5 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from datetime import date, timedelta
+
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -10,7 +12,7 @@ from movements.models import StockMovement
 from suppliers.models import Supplier
 
 from .forms import CategoryForm, ProductForm
-from .models import Category, Product
+from .models import Category, Lot, Product
 
 
 @login_required
@@ -24,6 +26,19 @@ def dashboard(request):
         "low_stock": low_stock[:5],
         "low_stock_count": len(low_stock),
         "recent_movements": StockMovement.objects.select_related("product", "location", "user")[:6],
+        "expired_lot_count": Lot.objects.filter(
+            expiration_date__lt=date.today(), stock_by_location__quantity__gt=0
+        ).distinct().count(),
+        "expiring_lot_count": Lot.objects.filter(
+            expiration_date__range=(date.today(), date.today() + timedelta(days=30)),
+            stock_by_location__quantity__gt=0,
+        ).distinct().count(),
+        "quarantine_lot_count": Lot.objects.filter(
+            control_status=Lot.ControlStatus.QUARANTINE, stock_by_location__quantity__gt=0
+        ).distinct().count(),
+        "expiring_lots": Lot.objects.filter(
+            expiration_date__isnull=False, stock_by_location__quantity__gt=0
+        ).select_related("product").prefetch_related("stock_by_location")[:6],
     }
     return render(request, "dashboard.html", context)
 
@@ -59,7 +74,10 @@ def product_list(request):
 @login_required
 def product_detail(request, pk):
     product = get_object_or_404(
-        Product.objects.select_related("category").prefetch_related("images", "stock_levels__location", "supplier_links__supplier"),
+        Product.objects.select_related("category").prefetch_related(
+            "images", "stock_levels__location", "supplier_links__supplier",
+            "lots__stock_by_location__location",
+        ),
         pk=pk,
     )
     return render(request, "inventory/product_detail.html", {"product": product})
@@ -113,5 +131,41 @@ def category_manage(request):
         return redirect("inventory:category_manage")
     categories = Category.objects.select_related("parent").order_by("parent__name", "name")
     return render(request, "inventory/category_manage.html", {"form": form, "categories": categories})
+
+
+@login_required
+def lot_list(request):
+    lots = Lot.objects.select_related("product", "supplier").prefetch_related("stock_by_location__location")
+    query = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "").strip()
+    expiry = request.GET.get("expiry", "").strip()
+    if query:
+        lots = lots.filter(Q(code__icontains=query) | Q(product__name__icontains=query) | Q(product__sku__icontains=query))
+    if status:
+        lots = lots.filter(control_status=status)
+    today = date.today()
+    if expiry == "expired":
+        lots = lots.filter(expiration_date__lt=today)
+    elif expiry == "30":
+        lots = lots.filter(expiration_date__range=(today, today + timedelta(days=30)))
+    elif expiry == "valid":
+        lots = lots.filter(Q(expiration_date__gt=today + timedelta(days=30)) | Q(expiration_date__isnull=True))
+    return render(request, "inventory/lot_list.html", {
+        "lots": lots,
+        "query": query,
+        "selected_status": status,
+        "selected_expiry": expiry,
+        "status_choices": Lot.ControlStatus.choices,
+    })
+
+
+@login_required
+def lot_detail(request, pk):
+    lot = get_object_or_404(
+        Lot.objects.select_related("product", "supplier").prefetch_related(
+            "stock_by_location__location", "movements__location", "movements__user"
+        ), pk=pk,
+    )
+    return render(request, "inventory/lot_detail.html", {"lot": lot})
 
 # Create your views here.

@@ -18,6 +18,7 @@ class SupplierProductForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["product"].empty_label = "Seleccione un producto"
         self.fields["product"].required = False
         self.fields["last_cost"].required = False
         self.fields["lead_time_days"].required = False
@@ -55,6 +56,6 @@ SupplierProductInlineFormSet = inlineformset_factory(
     form=SupplierProductForm,
     fields=("product", "supplier_sku", "last_cost", "lead_time_days", "is_preferred"),
     formset=SupplierProductFormSet,
-    extra=3,
+    extra=1,
     can_delete=True,
 )

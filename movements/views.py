@@ -20,8 +20,8 @@ def next_reference(prefix, model):
 def movement_list(request):
     context = {
         "entries": Entry.objects.select_related("supplier", "location")[:8],
-        "exits": Exit.objects.select_related("location")[:8],
-        "movements": StockMovement.objects.select_related("product", "location", "user")[:12],
+        "exits": Exit.objects.select_related("location", "recipient")[:8],
+        "movements": StockMovement.objects.select_related("product", "location", "lot", "user")[:12],
     }
     return render(request, "movements/movement_list.html", context)
 
@@ -47,7 +47,7 @@ def entry_create(request):
         else:
             messages.success(request, f"La entrada {entry.reference} quedó guardada como borrador.")
         return redirect("movements:movement_list")
-    return render(request, "movements/entry_form.html", {"form": form, "formset": formset, "kind": "entry", "page_title": "Nueva entrada", "page_help": "Registra los productos recibidos desde un proveedor."})
+    return render(request, "movements/entry_form.html", {"form": form, "formset": formset, "kind": "entry", "page_title": "Recepción de mercancía", "page_help": "Nueva entrada de mercancía: registra cantidades, lotes y vigencia de lo recibido."})
 
 
 @login_required

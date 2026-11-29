@@ -1,4 +1,4 @@
-# Despliegue de Aurora Inventario
+# Despliegue de Mercadex
 
 ## Alternativa recomendada: Render Blueprint
 
