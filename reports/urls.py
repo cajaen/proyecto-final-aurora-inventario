@@ -4,4 +4,7 @@ from . import views
 
 app_name = "reports"
 
-urlpatterns = [path("", views.report_index, name="report_index")]
+urlpatterns = [
+    path("", views.report_index, name="report_index"),
+    path("movimientos.csv", views.export_movements_csv, name="export_movements_csv"),
+]

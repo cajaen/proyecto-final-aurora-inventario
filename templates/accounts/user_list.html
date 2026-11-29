@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Usuarios · Inventario Aurora{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><strong>Usuarios</strong>{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">Acceso y roles</span><h1>Usuarios</h1><p>Personas autorizadas para consultar u operar el inventario.</p></div><a class="primary-button" href="{% url 'accounts:user_create' %}"><i data-lucide="user-plus"></i>Nuevo usuario</a></section>
+<article class="surface-card section-card"><div class="details-table-wrap"><table class="details-table"><thead><tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead><tbody>{% for account in users %}<tr><td><strong>{{ account.username }}</strong></td><td>{{ account.get_full_name|default:'—' }}</td><td>{{ account.email|default:'—' }}</td><td>{% if account.is_superuser %}Administrador{% else %}{{ account.inventory_profile.get_role_display|default:'Sin perfil' }}{% endif %}</td><td><span class="status-dot {% if account.is_active %}active{% endif %}">{% if account.is_active %}Activo{% else %}Inactivo{% endif %}</span></td></tr>{% empty %}<tr><td colspan="5">No hay usuarios registrados.</td></tr>{% endfor %}</tbody></table></div></article>
+{% endblock %}

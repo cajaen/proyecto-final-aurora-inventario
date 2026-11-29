@@ -2,25 +2,14 @@ from datetime import date
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
 
-from accounts.models import UserProfile
+from accounts.permissions import require_operator
 
 from .forms import AdjustmentForm, EntryForm, EntryLineFormSet, ExitForm, ExitLineFormSet
 from .models import Adjustment, Entry, Exit, StockMovement
 from .services import apply_adjustment, confirm_entry, confirm_exit
-
-
-def require_inventory_operator(user):
-    if user.is_superuser:
-        return
-    try:
-        role = user.inventory_profile.role
-    except UserProfile.DoesNotExist as exc:
-        raise PermissionDenied("El usuario no tiene un perfil de inventario.") from exc
-    if role not in {UserProfile.Role.ADMIN, UserProfile.Role.MANAGER, UserProfile.Role.OPERATOR}:
-        raise PermissionDenied("El rol actual dispone únicamente de consulta.")
 
 
 def next_reference(prefix, model):
@@ -39,7 +28,7 @@ def movement_list(request):
 
 @login_required
 def entry_create(request):
-    require_inventory_operator(request.user)
+    require_operator(request.user)
     initial = {"reference": next_reference("ENT", Entry), "document_date": date.today()}
     form = EntryForm(request.POST or None, initial=initial)
     formset = EntryLineFormSet(request.POST or None, prefix="lines")
@@ -63,7 +52,7 @@ def entry_create(request):
 
 @login_required
 def exit_create(request):
-    require_inventory_operator(request.user)
+    require_operator(request.user)
     initial = {"reference": next_reference("SAL", Exit), "document_date": date.today()}
     form = ExitForm(request.POST or None, initial=initial)
     formset = ExitLineFormSet(request.POST or None, prefix="lines")
@@ -87,7 +76,7 @@ def exit_create(request):
 
 @login_required
 def adjustment_create(request):
-    require_inventory_operator(request.user)
+    require_operator(request.user)
     form = AdjustmentForm(request.POST or None, initial={"reference": next_reference("AJU", Adjustment)})
     if request.method == "POST" and form.is_valid():
         try:

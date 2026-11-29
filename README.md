@@ -16,6 +16,10 @@ Sistema web de inventario para administrar productos, categorías, proveedores, 
 
 ## Inicio rápido
 
+En Windows, haga doble clic en `INICIAR_AURORA.bat`. El iniciador prepara el entorno cuando sea necesario, actualiza la base de datos, abre el navegador y ejecuta el servidor.
+
+También puede iniciarse manualmente:
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
@@ -63,4 +67,4 @@ La aplicación solo ofrece apariencia clara. Las miniaturas usan contenedores de
 
 ## Estado
 
-El catálogo y los formularios de entrada, salida y ajuste están implementados. Las operaciones permiten guardar borradores, confirmar documentos y protegen el inventario contra existencias negativas. Las exportaciones, la gestión completa de usuarios y el despliegue se desarrollarán en los siguientes incrementos mediante issues y pull requests.
+El catálogo, los usuarios, proveedores y los formularios de entrada, salida y ajuste están implementados. Las operaciones permiten guardar borradores, confirmar documentos y protegen el inventario contra existencias negativas. Los reportes admiten filtros y exportación CSV. La exportación PDF y el despliegue se desarrollarán en los siguientes incrementos mediante issues y pull requests.

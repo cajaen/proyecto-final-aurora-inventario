@@ -1,6 +1,13 @@
 from django import forms
 
-from .models import Product, ProductImage
+from .models import Category, Product, ProductImage
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ("name", "parent", "description", "is_active")
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
 
 class ProductForm(forms.ModelForm):
@@ -32,6 +39,7 @@ class ProductForm(forms.ModelForm):
     def save(self, commit=True):
         product = super().save(commit=commit)
         if commit and (self.cleaned_data.get("image_file") or self.cleaned_data.get("image_url")):
+            ProductImage.objects.filter(product=product, is_primary=True).update(is_primary=False)
             ProductImage.objects.create(
                 product=product,
                 image=self.cleaned_data.get("image_file"),

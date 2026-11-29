@@ -4,6 +4,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.models import UserProfile
+
 from .models import Category, Product, ProductImage, StockLevel, StockLocation
 
 
@@ -57,5 +59,32 @@ class ProductViewTests(TestCase):
         response = self.client.get(reverse("inventory:product_list"), {"q": "Mouse"})
         self.assertContains(response, "Mouse de prueba")
         self.assertNotContains(response, "Cuaderno")
+
+    def test_manager_can_update_and_archive_product(self):
+        manager = User.objects.create_user("manager", password="test-pass-123")
+        UserProfile.objects.create(user=manager, role=UserProfile.Role.MANAGER)
+        self.client.force_login(manager)
+        response = self.client.post(
+            reverse("inventory:product_update", args=[self.product.pk]),
+            {
+                "sku": self.product.sku,
+                "barcode": "",
+                "name": "Mouse actualizado",
+                "description": "Descripción revisada",
+                "category": self.category.pk,
+                "unit": self.product.unit,
+                "cost": "8.00",
+                "price": "14.00",
+                "minimum_stock": "2",
+                "is_active": "on",
+                "image_url": "",
+            },
+        )
+        self.assertRedirects(response, self.product.get_absolute_url())
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.name, "Mouse actualizado")
+        self.client.post(reverse("inventory:product_archive", args=[self.product.pk]))
+        self.product.refresh_from_db()
+        self.assertFalse(self.product.is_active)
 
 # Create your tests here.
