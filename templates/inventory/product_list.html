@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Catálogo · Inventario Aurora{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><strong>Catálogo</strong>{% endblock %}
+{% block content %}
+<section class="page-heading catalog-heading"><div><span class="eyebrow">Explorador de productos</span><h1>{% if selected_category %}{{ selected_category.name }}{% else %}Todos los productos{% endif %}</h1><p>{{ products|length }} elementos encontrados.</p></div></section>
+
+<section class="explorer-shell">
+  <aside class="category-pane">
+    <div class="pane-title"><span>Categorías</span><i data-lucide="folder-tree"></i></div>
+    <a class="category-link {% if not selected_category %}active{% endif %}" href="?view={{ view_mode }}&order={{ ordering }}"><i data-lucide="archive"></i><span>Todos los productos</span></a>
+    {% for category in categories %}
+      <a class="category-link {% if selected_category.pk == category.pk %}active{% endif %}" href="?category={{ category.slug }}&view={{ view_mode }}&order={{ ordering }}">
+        <i data-lucide="{% if category.parent %}folder{% else %}folder-open{% endif %}"></i><span>{% if category.parent %}<small>{{ category.parent.name }}</small>{% endif %}{{ category.name }}</span>
+      </a>
+    {% empty %}<p class="pane-empty">No hay categorías.</p>{% endfor %}
+  </aside>
+
+  <div class="explorer-content">
+    <div class="explorer-toolbar glass-panel">
+      <form class="search-box" method="get">
+        <i data-lucide="search"></i><input type="search" name="q" value="{{ query }}" placeholder="Buscar por nombre, SKU o código">
+        <input type="hidden" name="view" value="{{ view_mode }}">{% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+      </form>
+      <div class="toolbar-actions">
+        <select onchange="location.href=this.value" aria-label="Ordenar productos">
+          <option value="?q={{ query|urlencode }}&view={{ view_mode }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}&order=name" {% if ordering == 'name' %}selected{% endif %}>Nombre A–Z</option>
+          <option value="?q={{ query|urlencode }}&view={{ view_mode }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}&order=-updated_at" {% if ordering == '-updated_at' %}selected{% endif %}>Actualizados</option>
+          <option value="?q={{ query|urlencode }}&view={{ view_mode }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}&order=price" {% if ordering == 'price' %}selected{% endif %}>Menor precio</option>
+          <option value="?q={{ query|urlencode }}&view={{ view_mode }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}&order=-price" {% if ordering == '-price' %}selected{% endif %}>Mayor precio</option>
+        </select>
+        <div class="view-switcher" aria-label="Modo de visualización">
+          <a title="Cuadrícula" class="{% if view_mode == 'grid' %}active{% endif %}" href="?q={{ query|urlencode }}&view=grid&order={{ ordering }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}"><i data-lucide="grid-2x2"></i></a>
+          <a title="Lista" class="{% if view_mode == 'list' %}active{% endif %}" href="?q={{ query|urlencode }}&view=list&order={{ ordering }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}"><i data-lucide="list"></i></a>
+          <a title="Detalles" class="{% if view_mode == 'details' %}active{% endif %}" href="?q={{ query|urlencode }}&view=details&order={{ ordering }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}"><i data-lucide="table-properties"></i></a>
+          <a title="Compacta" class="{% if view_mode == 'compact' %}active{% endif %}" href="?q={{ query|urlencode }}&view=compact&order={{ ordering }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}"><i data-lucide="rows-3"></i></a>
+        </div>
+      </div>
+    </div>
+
+    {% if products %}
+      {% if view_mode == 'grid' %}
+        <div class="product-grid">
+          {% for product in products %}<a class="product-card" href="{{ product.get_absolute_url }}">
+            <figure class="product-media"><img src="{{ product.primary_image_url }}" alt="{{ product.name }}" loading="lazy"><span class="stock-badge {% if product.is_low_stock %}warning{% endif %}">{{ product.current_stock }} {{ product.get_unit_display|lower }}</span></figure>
+            <div class="product-card-body"><small>{{ product.category.name }}</small><h3>{{ product.name }}</h3><p>{{ product.sku }}</p><div><strong>${{ product.price }}</strong><span class="status-dot {% if product.is_active %}active{% endif %}">{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</span></div></div>
+          </a>{% endfor %}
+        </div>
+      {% elif view_mode == 'details' %}
+        <div class="details-table-wrap"><table class="details-table"><thead><tr><th>Producto</th><th>SKU</th><th>Categoría</th><th>Existencia</th><th>Precio</th><th>Estado</th></tr></thead><tbody>
+          {% for product in products %}<tr onclick="location.href='{{ product.get_absolute_url }}'"><td><span class="table-product"><img src="{{ product.primary_image_url }}" alt=""><strong>{{ product.name }}</strong></span></td><td>{{ product.sku }}</td><td>{{ product.category.name }}</td><td><span class="stock-text {% if product.is_low_stock %}warning{% endif %}">{{ product.current_stock }}</span></td><td>${{ product.price }}</td><td><span class="status-dot {% if product.is_active %}active{% endif %}">{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</span></td></tr>{% endfor %}
+        </tbody></table></div>
+      {% else %}
+        <div class="product-list {% if view_mode == 'compact' %}compact-list{% endif %}">
+          {% for product in products %}<a href="{{ product.get_absolute_url }}"><img src="{{ product.primary_image_url }}" alt=""><span class="list-main"><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ product.category.name }}</small></span><span class="list-stock"><small>Existencia</small><b class="{% if product.is_low_stock %}warning-text{% endif %}">{{ product.current_stock }}</b></span><span class="list-price"><small>Precio</small><b>${{ product.price }}</b></span><i data-lucide="chevron-right"></i></a>{% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state"><i data-lucide="package-open"></i><h2>No encontramos productos</h2><p>Prueba con otro término o registra el primer producto de esta categoría.</p><a class="primary-button" href="{% url 'inventory:product_create' %}"><i data-lucide="plus"></i>Crear producto</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

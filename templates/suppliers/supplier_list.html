@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Proveedores · Inventario Aurora{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><strong>Proveedores</strong>{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">Directorio</span><h1>Proveedores</h1><p>Contactos, productos asociados y estado comercial.</p></div></section>
+<div class="surface-card section-card"><form class="search-box wide" method="get"><i data-lucide="search"></i><input name="q" value="{{ query }}" placeholder="Buscar proveedor, identificación o contacto"></form></div>
+<section class="supplier-grid">{% for supplier in suppliers %}<article class="supplier-card surface-card"><header><span class="supplier-mark">{{ supplier.name|slice:':2'|upper }}</span><span class="status-dot {% if supplier.is_active %}active{% endif %}">{% if supplier.is_active %}Activo{% else %}Inactivo{% endif %}</span></header><h2>{{ supplier.name }}</h2><p>{{ supplier.tax_id }}</p><dl><div><dt>Contacto</dt><dd>{{ supplier.contact_name|default:'Sin asignar' }}</dd></div><div><dt>Teléfono</dt><dd>{{ supplier.phone|default:'—' }}</dd></div><div><dt>Productos</dt><dd>{{ supplier.product_count }}</dd></div></dl></article>{% empty %}<div class="empty-state"><i data-lucide="truck"></i><h2>No hay proveedores</h2><p>Registra proveedores desde el panel de administración.</p></div>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Inventario Aurora{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><a href="{% url 'inventory:product_list' %}">Catálogo</a><i data-lucide="chevron-right"></i><strong>{{ title }}</strong>{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">Catálogo</span><h1>{{ title }}</h1><p>Los campos marcados son necesarios para identificar y controlar el producto.</p></div></section>
+<form method="post" enctype="multipart/form-data" class="form-card surface-card">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="form-section"><div><h2>Información principal</h2><p>Datos visibles en las búsquedas y vistas del catálogo.</p></div><div class="form-grid">
+    {% for field in form %}<label class="{% if field.name == 'description' or field.name == 'image_file' or field.name == 'image_url' %}span-2{% endif %}">{{ field.label }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>{% endfor %}
+  </div></div>
+  <footer class="form-actions"><a class="secondary-button" href="{% url 'inventory:product_list' %}">Cancelar</a><button class="primary-button" type="submit"><i data-lucide="save"></i>Guardar producto</button></footer>
+</form>
+{% endblock %}

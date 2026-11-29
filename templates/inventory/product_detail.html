@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} · Inventario Aurora{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><a href="{% url 'inventory:product_list' %}">Catálogo</a><i data-lucide="chevron-right"></i><strong>{{ product.name }}</strong>{% endblock %}
+{% block content %}
+<section class="product-detail">
+  <div class="gallery-panel surface-card">
+    <div class="main-image-frame"><img id="main-product-image" src="{{ product.primary_image_url }}" alt="{{ product.name }}"></div>
+    <div class="thumbnail-strip">
+      {% for image in product.images.all %}<button type="button" class="thumbnail {% if image.is_primary %}active{% endif %}" data-gallery-image="{{ image.source_url }}"><img src="{{ image.source_url }}" alt="{{ image.alt_text|default:product.name }}"></button>{% empty %}<button class="thumbnail active" type="button"><img src="/static/img/product-placeholder.svg" alt="Imagen de prueba"></button>{% endfor %}
+    </div>
+  </div>
+  <div class="detail-panel">
+    <span class="eyebrow">{{ product.category.name }}</span><h1>{{ product.name }}</h1><p class="product-sku">{{ product.sku }}{% if product.barcode %} · {{ product.barcode }}{% endif %}</p>
+    <div class="detail-price"><strong>${{ product.price }}</strong><span>Costo ${{ product.cost }}</span></div>
+    <p class="detail-description">{{ product.description|default:'Producto sin descripción adicional.' }}</p>
+    <div class="detail-stat-grid"><div><small>Existencia total</small><strong>{{ product.current_stock }}</strong></div><div><small>Mínimo</small><strong>{{ product.minimum_stock }}</strong></div><div><small>Unidad</small><strong>{{ product.get_unit_display }}</strong></div><div><small>Estado</small><strong>{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</strong></div></div>
+    <section class="location-stock"><h2>Disponibilidad por ubicación</h2>{% for stock in product.stock_levels.all %}<div><span><i data-lucide="map-pin"></i>{{ stock.location.name }} <small>{{ stock.location.code }}</small></span><strong>{{ stock.quantity }}</strong></div>{% empty %}<p>No hay existencias registradas.</p>{% endfor %}</section>
+    <section class="supplier-summary"><h2>Proveedores</h2>{% for link in product.supplier_links.all %}<div><span>{{ link.supplier.name }}</span><small>{% if link.is_preferred %}Preferido · {% endif %}${{ link.last_cost }}</small></div>{% empty %}<p>No hay proveedores asociados.</p>{% endfor %}</section>
+  </div>
+</section>
+{% endblock %}

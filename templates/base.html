@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Inventario Aurora{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  {% if user.is_authenticated %}
+    <div class="app-shell">
+      <aside class="sidebar glass-panel" id="sidebar">
+        <a class="brand" href="{% url 'dashboard' %}">
+          <span class="brand-mark"><i data-lucide="boxes"></i></span>
+          <span><strong>Aurora</strong><small>Inventario</small></span>
+        </a>
+        <nav class="nav-list" aria-label="Navegación principal">
+          <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i data-lucide="layout-dashboard"></i><span>Resumen</span></a>
+          <a href="{% url 'inventory:product_list' %}" class="{% if request.resolver_match.app_name == 'inventory' %}active{% endif %}"><i data-lucide="package-search"></i><span>Catálogo</span></a>
+          <a href="{% url 'suppliers:supplier_list' %}" class="{% if request.resolver_match.app_name == 'suppliers' %}active{% endif %}"><i data-lucide="truck"></i><span>Proveedores</span></a>
+          <a href="{% url 'movements:movement_list' %}" class="{% if request.resolver_match.app_name == 'movements' %}active{% endif %}"><i data-lucide="arrow-left-right"></i><span>Entradas y salidas</span></a>
+          <a href="{% url 'reports:report_index' %}" class="{% if request.resolver_match.app_name == 'reports' %}active{% endif %}"><i data-lucide="chart-no-axes-combined"></i><span>Reportes</span></a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="user-chip">
+            <span class="avatar">{{ user.username|slice:':1'|upper }}</span>
+            <span><strong>{{ user.get_full_name|default:user.username }}</strong><small>Sesión activa</small></span>
+          </div>
+          <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button class="icon-button" title="Cerrar sesión"><i data-lucide="log-out"></i></button>
+          </form>
+        </div>
+      </aside>
+      <div class="workspace">
+        <header class="topbar glass-panel">
+          <button class="icon-button mobile-only" id="menu-toggle" aria-label="Abrir navegación"><i data-lucide="menu"></i></button>
+          <div class="breadcrumbs">{% block breadcrumbs %}<span>Inventario</span><i data-lucide="chevron-right"></i><strong>Resumen</strong>{% endblock %}</div>
+          <a class="primary-button compact" href="{% url 'inventory:product_create' %}"><i data-lucide="plus"></i>Nuevo producto</a>
+        </header>
+        <main class="content">
+          {% if messages %}
+            <div class="message-stack">{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}</div>
+          {% endif %}
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+  {% else %}
+    {% block anonymous_content %}{% endblock %}
+  {% endif %}
+</body>
+</html>

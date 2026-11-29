@@ -1,0 +1,42 @@
+from django import forms
+
+from .models import Product, ProductImage
+
+
+class ProductForm(forms.ModelForm):
+    image_file = forms.ImageField(label="Imagen del producto", required=False)
+    image_url = forms.URLField(label="URL de imagen", required=False, assume_scheme="https")
+
+    class Meta:
+        model = Product
+        fields = (
+            "sku",
+            "barcode",
+            "name",
+            "description",
+            "category",
+            "unit",
+            "cost",
+            "price",
+            "minimum_stock",
+            "is_active",
+        )
+        widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("image_file") and cleaned.get("image_url"):
+            raise forms.ValidationError("Utilice un archivo o una URL para la imagen inicial, no ambos.")
+        return cleaned
+
+    def save(self, commit=True):
+        product = super().save(commit=commit)
+        if commit and (self.cleaned_data.get("image_file") or self.cleaned_data.get("image_url")):
+            ProductImage.objects.create(
+                product=product,
+                image=self.cleaned_data.get("image_file"),
+                external_url=self.cleaned_data.get("image_url", ""),
+                alt_text=product.name,
+                is_primary=True,
+            )
+        return product

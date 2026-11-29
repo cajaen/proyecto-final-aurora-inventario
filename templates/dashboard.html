@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Resumen · Inventario Aurora{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">Vista general</span><h1>Panel de inventario</h1><p>Existencias y actividad reciente en un vistazo.</p></div><span class="date-pill"><i data-lucide="calendar-days"></i>{% now 'j \d\e F' %}</span></section>
+<section class="metric-grid">
+  <article class="metric-card"><span class="metric-icon blue"><i data-lucide="package"></i></span><div><small>Productos</small><strong>{{ product_count }}</strong><span>registrados</span></div></article>
+  <article class="metric-card"><span class="metric-icon indigo"><i data-lucide="folders"></i></span><div><small>Categorías</small><strong>{{ category_count }}</strong><span>activas</span></div></article>
+  <article class="metric-card"><span class="metric-icon cyan"><i data-lucide="truck"></i></span><div><small>Proveedores</small><strong>{{ supplier_count }}</strong><span>disponibles</span></div></article>
+  <article class="metric-card"><span class="metric-icon {% if low_stock_count %}orange{% else %}green{% endif %}"><i data-lucide="triangle-alert"></i></span><div><small>Inventario bajo</small><strong>{{ low_stock_count }}</strong><span>requieren atención</span></div></article>
+</section>
+<section class="dashboard-grid">
+  <article class="surface-card"><header class="card-header"><div><h2>Productos por reponer</h2><p>Niveles iguales o menores al mínimo</p></div><a href="{% url 'reports:report_index' %}">Ver reporte</a></header>
+    <div class="mini-list">
+      {% for product in low_stock %}<a href="{{ product.get_absolute_url }}"><img src="{{ product.primary_image_url }}" alt=""><span><strong>{{ product.name }}</strong><small>{{ product.sku }} · mínimo {{ product.minimum_stock }}</small></span><b>{{ product.current_stock }}</b></a>{% empty %}<div class="empty-state small"><i data-lucide="circle-check-big"></i><p>No hay productos con inventario bajo.</p></div>{% endfor %}
+    </div>
+  </article>
+  <article class="surface-card"><header class="card-header"><div><h2>Actividad reciente</h2><p>Últimos movimientos confirmados</p></div><a href="{% url 'movements:movement_list' %}">Ver movimientos</a></header>
+    <div class="activity-list">
+      {% for movement in recent_movements %}<div><span class="activity-icon {{ movement.kind }}"><i data-lucide="{% if movement.kind == 'entry' %}arrow-down-left{% elif movement.kind == 'exit' %}arrow-up-right{% else %}refresh-cw{% endif %}"></i></span><span><strong>{{ movement.product.name }}</strong><small>{{ movement.reference }} · {{ movement.location.code }}</small></span><b class="{% if movement.quantity_delta > 0 %}positive{% else %}negative{% endif %}">{{ movement.quantity_delta }}</b></div>{% empty %}<div class="empty-state small"><i data-lucide="history"></i><p>Aún no se han confirmado movimientos.</p></div>{% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
