@@ -41,7 +41,7 @@ Estas credenciales son exclusivamente para el entorno académico local y deben c
 .\.venv\Scripts\python -m pytest
 ```
 
-Las pruebas cubren autenticación, vistas del catálogo, imágenes, existencias y confirmación segura de entradas y salidas.
+Las pruebas cubren autenticación, vistas del catálogo, imágenes, existencias, permisos operativos y confirmación segura de entradas y salidas.
 
 ## Estructura
 
@@ -63,4 +63,4 @@ La aplicación solo ofrece apariencia clara. Las miniaturas usan contenedores de
 
 ## Estado
 
-El primer incremento funcional está implementado. Las pantallas de creación de documentos de entrada, salida y ajuste, las exportaciones y el despliegue se desarrollarán en los siguientes incrementos mediante issues y pull requests.
+El catálogo y los formularios de entrada, salida y ajuste están implementados. Las operaciones permiten guardar borradores, confirmar documentos y protegen el inventario contra existencias negativas. Las exportaciones, la gestión completa de usuarios y el despliegue se desarrollarán en los siguientes incrementos mediante issues y pull requests.

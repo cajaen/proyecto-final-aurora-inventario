@@ -15,3 +15,11 @@
 - Cambios aceptados: autenticación, catálogo, proveedores, movimientos, reportes iniciales y diseño claro con glasmorfismo controlado.
 - Controles humanos: dependencias aisladas en entorno virtual, servicios atómicos y pruebas de inventario negativo.
 - Pendientes declarados: formularios operativos completos, exportaciones, permisos detallados y despliegue.
+
+## 29 de noviembre de 2026 · Operaciones de inventario
+
+- Rol asistido: implementador y evaluador de pruebas.
+- Historias relacionadas: HU-04 y HU-05.
+- Propuesta aceptada: documentos con varias líneas, guardado en borrador y confirmación explícita.
+- Salvaguardas: productos no repetidos, variación distinta de cero, transacciones atómicas y rechazo de saldo negativo.
+- Validación: pruebas de entrada confirmada, salida rechazada sin cambios, acceso a formularios y restricción para auditor.

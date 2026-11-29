@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Nuevo ajuste · Inventario Aurora{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><a href="{% url 'movements:movement_list' %}">Movimientos</a><i data-lucide="chevron-right"></i><strong>Nuevo ajuste</strong>{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">Corrección controlada</span><h1>Nuevo ajuste</h1><p>Registra una diferencia física con un motivo verificable.</p></div></section>
+<form method="post" class="surface-card form-card compact-form">{% csrf_token %}<section class="form-section"><div><h2>Información del ajuste</h2><p>Utiliza una variación positiva para aumentar o negativa para disminuir. El resultado nunca puede ser menor que cero.</p></div><div class="form-grid">{% for field in form %}<label class="{% if field.name == 'reason' %}span-2{% endif %}">{{ field.label }}{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>{% endfor %}{% for error in form.non_field_errors %}<div class="form-error span-2">{{ error }}</div>{% endfor %}</div></section><footer class="form-actions"><a class="secondary-button" href="{% url 'movements:movement_list' %}">Cancelar</a><button class="primary-button" type="submit">Aplicar ajuste</button></footer></form>
+{% endblock %}
