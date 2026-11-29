@@ -1,41 +1,25 @@
-# Backlog inicial
+# Backlog final de Mercadex
 
-## Épica 1 · Acceso y roles
+## Historias completadas
 
-- Aplicar permisos por rol a vistas y operaciones.
-- Crear administración de usuarios desde la interfaz.
-- Registrar eventos de inicio de sesión y cambios críticos.
+- **HU-01:** iniciar sesión y operar según el rol asignado.
+- **HU-02:** administrar usuarios, roles y estado de acceso.
+- **HU-03:** mantener productos, categorías, imágenes y reglas de vigencia.
+- **HU-04:** mantener proveedores y artículos suministrados.
+- **HU-05:** registrar y confirmar recepciones con lote y vencimiento.
+- **HU-06:** consultar lotes, existencias, vigencia y trazabilidad.
+- **HU-07:** controlar cuarentena, bloqueo y retiro de mercancía.
+- **HU-08:** mantener clientes, sucursales y otros destinatarios.
+- **HU-09:** registrar salidas y asignar lotes automáticamente mediante FEFO.
+- **HU-10:** aplicar ajustes trazables sin permitir existencias negativas.
+- **HU-11:** consultar indicadores y exportar reportes CSV/PDF.
+- **HU-12:** ejecutar el sistema localmente o desplegarlo con Docker y PostgreSQL.
 
-## Épica 2 · Catálogo
+## Mejoras futuras fuera del alcance
 
-- Completar edición y desactivación de productos.
-- Añadir gestión visual de categorías.
-- Implementar carga de múltiples imágenes, reordenamiento y selección de portada.
-- Procesar miniaturas WebP y validar tamaños.
+- Lectura física de códigos GS1 mediante escáner.
+- Avisos programados por correo o mensajería.
+- Integración contable o facturación electrónica.
+- Aplicación móvil para conteos físicos.
 
-## Épica 3 · Proveedores
-
-- Crear formularios y detalle del proveedor.
-- Mostrar historial de entradas y productos asociados.
-
-## Épica 4 · Entradas
-
-- Crear documentos con líneas dinámicas.
-- Confirmar y anular mediante permisos.
-
-## Épica 5 · Salidas y ajustes
-
-- Crear formularios con validación inmediata de existencias.
-- Añadir flujo de ajuste con motivo obligatorio.
-
-## Épica 6 · Reportes
-
-- Filtros por fechas, categorías y proveedores.
-- Exportación CSV y PDF.
-- Gráficas de movimientos y valorización.
-
-## Calidad
-
-- Pruebas de permisos y concurrencia.
-- Pruebas de navegación con Playwright.
-- Configuración PostgreSQL y despliegue.
+No se contemplan órdenes de compra: Mercadex controla mercancía recibida, almacenada y despachada.

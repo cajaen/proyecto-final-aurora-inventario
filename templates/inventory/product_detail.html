@@ -6,11 +6,11 @@
   <div class="gallery-panel surface-card">
     <div class="main-image-frame"><img id="main-product-image" src="{{ product.primary_image_url }}" alt="{{ product.name }}"></div>
     <div class="thumbnail-strip">
-      {% for image in product.images.all %}<button type="button" class="thumbnail {% if image.is_primary %}active{% endif %}" data-gallery-image="{{ image.source_url }}"><img src="{{ image.source_url }}" alt="{{ image.alt_text|default:product.name }}"></button>{% empty %}<button class="thumbnail active" type="button"><img src="/static/img/product-placeholder.svg" alt="Imagen de prueba"></button>{% endfor %}
+      {% for image in product.images.all %}<button type="button" class="thumbnail {% if image.is_primary %}active{% endif %}" data-gallery-image="{{ image.source_url }}"><img src="{{ image.source_url }}" alt="{{ image.alt_text|default:product.name }}"></button>{% empty %}<button class="thumbnail active" type="button"><img src="/static/img/product-placeholder.svg" alt="Imagen del producto"></button>{% endfor %}
     </div>
   </div>
   <div class="detail-panel">
-    <div class="detail-actions"><a class="secondary-button" href="{% url 'inventory:product_update' product.pk %}"><i data-lucide="pencil"></i>Editar</a>{% if product.is_active %}<form method="post" action="{% url 'inventory:product_archive' product.pk %}" onsubmit="return confirm('¿Desactivar este producto?');">{% csrf_token %}<button class="secondary-button danger-button" type="submit"><i data-lucide="archive"></i>Desactivar</button></form>{% endif %}</div>
+    {% if can_manage_inventory %}<div class="detail-actions"><a class="secondary-button" href="{% url 'inventory:product_update' product.pk %}"><i data-lucide="pencil"></i>Editar</a>{% if product.is_active %}<form method="post" action="{% url 'inventory:product_archive' product.pk %}" onsubmit="return confirm('¿Desactivar este producto?');">{% csrf_token %}<button class="secondary-button danger-button" type="submit"><i data-lucide="archive"></i>Desactivar</button></form>{% endif %}</div>{% endif %}
     <span class="eyebrow">{{ product.category.name }}</span><h1>{{ product.name }}</h1><p class="product-sku">{% if product.brand %}{{ product.brand }} · {% endif %}{{ product.sku }}{% if product.presentation %} · {{ product.presentation }}{% endif %}{% if product.barcode %} · {{ product.barcode }}{% endif %}</p>
     <div class="detail-price"><strong>${{ product.price }}</strong><span>Costo ${{ product.cost }}</span></div>
     <p class="detail-description">{{ product.description|default:'Producto sin descripción adicional.' }}</p>

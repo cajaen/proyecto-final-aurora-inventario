@@ -30,4 +30,4 @@ jobs:
           DJANGO_HSTS_SECONDS: "31536000"
         run: python manage.py check --deploy --fail-level ERROR
       - name: Construir imagen de producción
-        run: docker build --tag aurora-inventario:test .
+        run: docker build --tag mercadex-inventario:test .

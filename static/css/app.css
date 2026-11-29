@@ -215,6 +215,7 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
 .supplier-card dl > div { display: flex; justify-content: space-between; gap: 12px; font-size: 10px; }
 .supplier-card dt { color: var(--muted); }
 .supplier-card dd { margin: 0; font-weight: 500; text-align: right; }
+.card-actions { display: flex; justify-content: flex-end; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .detail-list { margin: 0; display: grid; }
 .detail-list > div { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line-soft); font-size: 11px; }
 .detail-list > div:first-child { border-top: 0; }
@@ -268,6 +269,11 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
 .heading-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .message-stack { display: grid; gap: 8px; margin-bottom: 15px; }
 .message { padding: 12px 14px; border: 1px solid #cae8ff; border-radius: 13px; background: var(--blue-soft); color: #075a9d; font-size: 12px; }
+.document-note { margin-top: 16px; padding: 14px; border-radius: 13px; background: #f8f9fb; color: var(--muted); font-size: 11px; }
+.document-note strong { color: var(--ink); }
+.document-note p { margin: 5px 0 0; line-height: 1.55; }
+.page-heading form { margin: 0; }
+.status-management { margin-top: 18px; }
 .line-section { border-top: 1px solid var(--line); }
 .line-editor { min-width: 0; display: grid; gap: 8px; }
 .line-table-head, .line-row { display: grid; grid-template-columns: minmax(190px, 2fr) minmax(100px, .8fr) 86px; gap: 9px; align-items: center; }

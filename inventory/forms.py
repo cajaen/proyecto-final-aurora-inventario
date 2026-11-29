@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Category, Product, ProductImage
+from .models import Category, Lot, Product, ProductImage
 
 
 class CategoryForm(forms.ModelForm):
@@ -64,3 +64,18 @@ class ProductForm(forms.ModelForm):
                 is_primary=True,
             )
         return product
+
+
+class LotStatusForm(forms.ModelForm):
+    class Meta:
+        model = Lot
+        fields = ("control_status", "notes")
+        widgets = {"notes": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and self.instance.control_status == Lot.ControlStatus.RECALLED:
+            self.fields["control_status"].choices = [
+                (Lot.ControlStatus.RECALLED, Lot.ControlStatus.RECALLED.label)
+            ]
+            self.fields["control_status"].help_text = "Un lote retirado no puede volver a disponibilidad."

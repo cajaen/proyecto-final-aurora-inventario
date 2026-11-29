@@ -1,7 +1,7 @@
 from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
 
-from .models import Adjustment, Entry, EntryLine, Exit, ExitLine
+from .models import Adjustment, Entry, EntryLine, Exit, ExitLine, Recipient
 
 
 class DateInput(forms.DateInput):
@@ -30,6 +30,7 @@ class ExitForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["location"].empty_label = "Seleccione una ubicación"
         self.fields["recipient"].empty_label = "Seleccione un destinatario (opcional)"
+        self.fields["recipient"].queryset = Recipient.objects.filter(is_active=True)
         self.fields["destination"].label = "Destino alternativo"
 
 
@@ -50,6 +51,13 @@ class AdjustmentForm(forms.ModelForm):
         if quantity == 0:
             raise forms.ValidationError("La variación debe ser distinta de cero.")
         return quantity
+
+
+class RecipientForm(forms.ModelForm):
+    class Meta:
+        model = Recipient
+        fields = ("name", "identification", "contact", "address", "is_active")
+        widgets = {"address": forms.Textarea(attrs={"rows": 3})}
 
 
 class UniqueProductFormSet(BaseInlineFormSet):

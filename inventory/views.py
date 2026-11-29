@@ -11,7 +11,7 @@ from accounts.permissions import require_manager
 from movements.models import StockMovement
 from suppliers.models import Supplier
 
-from .forms import CategoryForm, ProductForm
+from .forms import CategoryForm, LotStatusForm, ProductForm
 from .models import Category, Lot, Product
 
 
@@ -166,6 +166,32 @@ def lot_detail(request, pk):
             "stock_by_location__location", "movements__location", "movements__user"
         ), pk=pk,
     )
-    return render(request, "inventory/lot_detail.html", {"lot": lot})
+    profile = getattr(request.user, "inventory_profile", None)
+    can_manage = request.user.is_superuser or (profile and profile.role in {"admin", "manager"})
+    return render(request, "inventory/lot_detail.html", {
+        "lot": lot,
+        "status_form": LotStatusForm(instance=lot),
+        "can_manage": can_manage,
+    })
 
-# Create your views here.
+
+@login_required
+@require_POST
+def lot_update_status(request, pk):
+    require_manager(request.user)
+    lot = get_object_or_404(Lot, pk=pk)
+    previous_status = lot.control_status
+    form = LotStatusForm(request.POST, instance=lot)
+    if form.is_valid():
+        lot = form.save()
+        AuditEvent.objects.create(
+            user=request.user,
+            action="update_lot_status",
+            resource="Lot",
+            resource_id=str(lot.pk),
+            detail={"from": previous_status, "to": lot.control_status},
+        )
+        messages.success(request, f"El lote {lot.code} ahora está {lot.get_control_status_display().lower()}.")
+    else:
+        messages.error(request, "No fue posible actualizar el estado del lote.")
+    return redirect("inventory:lot_detail", pk=lot.pk)
