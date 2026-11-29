@@ -1,0 +1,38 @@
+services:
+  - type: web
+    runtime: docker
+    name: aurora-inventario
+    plan: free
+    healthCheckPath: /health/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aurora-inventario-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "1"
+      - key: DJANGO_HSTS_SECONDS
+        value: "31536000"
+      - key: DJANGO_TRUST_PROXY
+        value: "1"
+      - key: DJANGO_ADMIN_USERNAME
+        value: admin_user
+      - key: DJANGO_ADMIN_PASSWORD
+        sync: false
+      - key: DJANGO_ADMIN_EMAIL
+        sync: false
+      - key: WEB_CONCURRENCY
+        value: "2"
+
+databases:
+  - name: aurora-inventario-db
+    plan: free
+    postgresMajorVersion: "18"

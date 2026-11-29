@@ -47,6 +47,10 @@ Estas credenciales son exclusivamente para el entorno académico local y deben c
 
 Las pruebas cubren autenticación, vistas del catálogo, imágenes, existencias, permisos operativos y confirmación segura de entradas y salidas.
 
+## Despliegue
+
+El repositorio incluye Docker, PostgreSQL, Gunicorn, WhiteNoise, verificación de salud y un Blueprint de Render. Consulte la [guía de despliegue](docs/deployment.md) para publicar el sistema sin almacenar secretos.
+
 ## Estructura
 
 ```text
@@ -67,4 +71,4 @@ La aplicación solo ofrece apariencia clara. Las miniaturas usan contenedores de
 
 ## Estado
 
-El catálogo, los usuarios, proveedores y los formularios de entrada, salida y ajuste están implementados. Las operaciones permiten guardar borradores, confirmar documentos y protegen el inventario contra existencias negativas. Los reportes admiten filtros y exportación CSV/PDF. La configuración final de base de datos y el despliegue se desarrollarán en el siguiente incremento.
+El catálogo, los usuarios, proveedores, operaciones y reportes están implementados. El proyecto dispone de inicio local por doble clic y despliegue reproducible mediante Docker o Render con PostgreSQL.

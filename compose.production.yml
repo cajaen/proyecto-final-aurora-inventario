@@ -1,0 +1,38 @@
+services:
+  database:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aurora
+      POSTGRES_USER: aurora
+      POSTGRES_PASSWORD: aurora_local_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aurora -d aurora"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - aurora_postgres:/var/lib/postgresql
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://aurora:aurora_local_password@database:5432/aurora
+      DJANGO_SECRET_KEY: local-compose-secret-change-before-publication-1234567890
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_ADMIN_USERNAME: admin_user
+      DJANGO_ADMIN_PASSWORD: admin1234
+      WEB_CONCURRENCY: "2"
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - aurora_media:/app/media
+
+volumes:
+  aurora_postgres:
+  aurora_media:
