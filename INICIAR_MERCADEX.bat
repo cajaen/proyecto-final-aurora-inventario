@@ -34,11 +34,31 @@ if "%FIRST_RUN%"=="1" (
     echo [3/4] Datos existentes conservados.
 )
 
-echo [4/4] Abriendo http://127.0.0.1:8000/
+echo [4/4] Iniciando Mercadex en http://127.0.0.1:8000/
 echo.
 echo Para detener Mercadex, cierre esta ventana o presione Ctrl+C.
-if not defined MERCADEX_NO_BROWSER start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:8000/'"
-".venv\Scripts\python.exe" manage.py runserver 127.0.0.1:8000 --noreload --no-color
+
+rem Si Mercadex ya esta funcionando, no intenta iniciar una segunda copia.
+powershell -NoProfile -Command "try { $respuesta = Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 'http://127.0.0.1:8000/health/'; if ($respuesta.StatusCode -eq 200) { exit 0 } } catch {}; exit 1"
+if not errorlevel 1 (
+    echo Mercadex ya estaba en ejecucion.
+    if not defined MERCADEX_NO_BROWSER start "" "http://127.0.0.1:8000/"
+    goto :end
+)
+
+rem El navegador se abre solamente cuando el servidor responde de verdad.
+if not defined MERCADEX_NO_BROWSER start "" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0scripts\abrir_cuando_este_listo.ps1"
+
+set "PYTHONUNBUFFERED=1"
+".venv\Scripts\python.exe" -u manage.py runserver 127.0.0.1:8000 --noreload --no-color
+if errorlevel 1 goto :server_error
+goto :end
+
+:server_error
+echo.
+echo El servidor se detuvo antes de completar el inicio.
+echo Verifique que ninguna otra aplicacion este usando el puerto 8000.
+pause
 goto :end
 
 :error
