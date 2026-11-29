@@ -11,7 +11,7 @@ Sistema web de inventario para administrar productos, categorías, proveedores, 
 - Proveedores y asociación de productos.
 - Entradas, salidas y ajustes con registro inmutable de movimientos.
 - Control transaccional para impedir existencias negativas.
-- Reporte inicial de valorización e inventario bajo.
+- Reportes filtrables de valorización, inventario bajo y movimientos, con exportación CSV y PDF.
 - Panel administrativo de Django.
 
 ## Inicio rápido
@@ -67,4 +67,4 @@ La aplicación solo ofrece apariencia clara. Las miniaturas usan contenedores de
 
 ## Estado
 
-El catálogo, los usuarios, proveedores y los formularios de entrada, salida y ajuste están implementados. Las operaciones permiten guardar borradores, confirmar documentos y protegen el inventario contra existencias negativas. Los reportes admiten filtros y exportación CSV. La exportación PDF y el despliegue se desarrollarán en los siguientes incrementos mediante issues y pull requests.
+El catálogo, los usuarios, proveedores y los formularios de entrada, salida y ajuste están implementados. Las operaciones permiten guardar borradores, confirmar documentos y protegen el inventario contra existencias negativas. Los reportes admiten filtros y exportación CSV/PDF. La configuración final de base de datos y el despliegue se desarrollarán en el siguiente incremento.

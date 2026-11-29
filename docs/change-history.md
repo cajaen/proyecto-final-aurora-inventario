@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.4.0 · 29 de noviembre de 2026
+
+- Reporte PDF multipágina con existencias, movimientos, filtros y valorización.
+- Límite de 5 MB para imágenes cargadas.
+- Cookies seguras, protección contra marcos y cabeceras de contenido configuradas por entorno.
+- Archivo de referencia para variables de publicación.
+- Diagnóstico de despliegue y 20 pruebas automatizadas.
+
 ## 0.3.0 · 29 de noviembre de 2026
 
 - Iniciador de Windows mediante doble clic.

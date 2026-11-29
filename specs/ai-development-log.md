@@ -31,3 +31,11 @@
 - Cambios aceptados: usuarios con roles, mantenimiento de catálogo, proveedores asociados, filtros y CSV.
 - Decisión de facilidad de uso: agregar un iniciador de doble clic que conserva los datos existentes.
 - Validación: diagnóstico de Django, pruebas de permisos, edición, creación de proveedores y exportación.
+
+## 29 de noviembre de 2026 · PDF y endurecimiento
+
+- Rol asistido: especialista de calidad y seguridad.
+- Historias relacionadas: finalización de HU-06 y avance de HU-07.
+- Cambios aceptados: PDF generado en el servidor, límite de imágenes y controles configurables para HTTPS.
+- Decisión humana pendiente: proveedor de alojamiento y base de datos definitiva.
+- Validación: documento con firma PDF, revisión de despliegue y conjunto completo de pruebas.

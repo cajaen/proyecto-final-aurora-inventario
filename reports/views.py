@@ -1,4 +1,5 @@
 import csv
+from html import escape
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
@@ -6,6 +7,11 @@ from django.shortcuts import render
 
 from inventory.models import Category, Product
 from movements.models import StockMovement
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter, landscape
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 def filtered_data(request):
@@ -70,5 +76,93 @@ def export_movements_csv(request):
             )
         )
     return response
+
+
+@login_required
+def export_inventory_pdf(request):
+    products, movements, filters = filtered_data(request)
+    product_list = list(products)
+    movement_list = list(movements)
+    total_value = sum(product.current_stock * product.cost for product in product_list)
+    response = HttpResponse(content_type="application/pdf")
+    response["Content-Disposition"] = 'attachment; filename="reporte_inventario_aurora.pdf"'
+    document = SimpleDocTemplate(
+        response,
+        pagesize=landscape(letter),
+        rightMargin=14 * mm,
+        leftMargin=14 * mm,
+        topMargin=12 * mm,
+        bottomMargin=12 * mm,
+        title="Reporte de inventario Aurora",
+    )
+    styles = getSampleStyleSheet()
+    story = [
+        Paragraph("<b>Aurora Inventario</b>", styles["Title"]),
+        Paragraph("Reporte general de existencias y movimientos", styles["Heading2"]),
+        Spacer(1, 4 * mm),
+        Paragraph(
+            f"Productos: <b>{len(product_list)}</b> &nbsp;&nbsp; "
+            f"Movimientos: <b>{len(movement_list)}</b> &nbsp;&nbsp; "
+            f"Valorización: <b>${total_value:.2f}</b>",
+            styles["BodyText"],
+        ),
+        Paragraph(
+            "Filtros: " + escape(", ".join(f"{key}={value}" for key, value in filters.items() if value) or "sin filtros"),
+            styles["BodyText"],
+        ),
+        Spacer(1, 5 * mm),
+        Paragraph("<b>Existencias por producto</b>", styles["Heading3"]),
+    ]
+    product_rows = [["SKU", "Producto", "Categoría", "Existencia", "Mínimo", "Costo", "Valor"]]
+    for product in product_list:
+        product_rows.append(
+            [
+                product.sku,
+                Paragraph(escape(product.name), styles["BodyText"]),
+                product.category.name,
+                str(product.current_stock),
+                str(product.minimum_stock),
+                f"${product.cost:.2f}",
+                f"${product.current_stock * product.cost:.2f}",
+            ]
+        )
+    story.append(build_table(product_rows, [24, 64, 42, 25, 25, 27, 30]))
+    story.extend([Spacer(1, 6 * mm), Paragraph("<b>Movimientos</b>", styles["Heading3"])])
+    movement_rows = [["Fecha", "Referencia", "Tipo", "Producto", "Ubicación", "Variación"]]
+    for movement in movement_list:
+        movement_rows.append(
+            [
+                movement.created_at.strftime("%d/%m/%Y %H:%M"),
+                movement.reference,
+                movement.get_kind_display(),
+                Paragraph(escape(movement.product.name), styles["BodyText"]),
+                movement.location.code,
+                str(movement.quantity_delta),
+            ]
+        )
+    story.append(build_table(movement_rows, [35, 36, 25, 75, 27, 25]))
+    document.build(story)
+    return response
+
+
+def build_table(rows, widths_mm):
+    table = Table(rows, colWidths=[width * mm for width in widths_mm], repeatRows=1, hAlign="LEFT")
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EAF5FF")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#075A9D")),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#D8DEE8")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFD")]),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
+    return table
 
 # Create your views here.

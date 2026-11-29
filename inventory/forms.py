@@ -32,7 +32,10 @@ class ProductForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        if cleaned.get("image_file") and cleaned.get("image_url"):
+        image_file = cleaned.get("image_file")
+        if image_file and image_file.size > 5 * 1024 * 1024:
+            self.add_error("image_file", "La imagen no puede superar 5 MB.")
+        if image_file and cleaned.get("image_url"):
             raise forms.ValidationError("Utilice un archivo o una URL para la imagen inicial, no ambos.")
         return cleaned
 

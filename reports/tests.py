@@ -26,7 +26,13 @@ class ReportViewTests(TestCase):
     def test_report_page_renders_filters_and_export(self):
         response = self.client.get(reverse("reports:report_index"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Exportar CSV")
+        self.assertContains(response, ">CSV<")
         self.assertContains(response, "Producto exportable")
+
+    def test_pdf_export_is_a_valid_pdf_document(self):
+        response = self.client.get(reverse("reports:export_inventory_pdf"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertTrue(response.content.startswith(b"%PDF"))
 
 # Create your tests here.
