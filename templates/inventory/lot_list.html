@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Lotes y vigencia · Mercadex{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><strong>Lotes y vigencia</strong>{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">Control de mercancía</span><h1>Lotes y vigencia</h1><p>Consulta existencias, vencimientos y mercancía retenida por ubicación.</p></div><a class="primary-button" href="{% url 'movements:entry_create' %}"><i data-lucide="package-plus"></i>Registrar recepción</a></section>
+<form method="get" class="surface-card report-filters lot-filters">
+  <label>Buscar<input name="q" value="{{ query }}" placeholder="Producto, SKU o lote"></label>
+  <label>Estado<select name="status"><option value="">Todos</option>{% for value, label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Vigencia<select name="expiry"><option value="">Todas</option><option value="expired" {% if selected_expiry == 'expired' %}selected{% endif %}>Vencidos</option><option value="30" {% if selected_expiry == '30' %}selected{% endif %}>Próximos 30 días</option><option value="valid" {% if selected_expiry == 'valid' %}selected{% endif %}>Vigentes</option></select></label>
+  <button class="secondary-button"><i data-lucide="list-filter"></i>Aplicar</button>
+</form>
+<article class="surface-card section-card"><div class="details-table-wrap"><table class="details-table"><thead><tr><th>Lote</th><th>Producto</th><th>Ubicación y cantidad</th><th>Vencimiento</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for lot in lots %}<tr><td><strong>{{ lot.code }}</strong><br><small>{{ lot.received_at|date:'d/m/Y' }}</small></td><td>{{ lot.product.name }}<br><small>{{ lot.product.sku }}</small></td><td>{% for row in lot.stock_by_location.all %}{{ row.location.code }}: <strong>{{ row.quantity }}</strong>{% if not forloop.last %}<br>{% endif %}{% empty %}Sin existencia{% endfor %}</td><td>{% if lot.expiration_date %}{{ lot.expiration_date|date:'d/m/Y' }}<br><small class="{% if lot.days_to_expiry < 0 %}negative{% elif lot.days_to_expiry <= 30 %}warning-text{% endif %}">{{ lot.freshness_status }}</small>{% else %}No aplica{% endif %}</td><td><span class="document-status {{ lot.control_status }}">{{ lot.get_control_status_display }}</span></td><td><a class="icon-button" href="{% url 'inventory:lot_detail' lot.pk %}" title="Ver trazabilidad"><i data-lucide="chevron-right"></i></a></td></tr>{% empty %}<tr><td colspan="6">No hay lotes que coincidan con los filtros.</td></tr>{% endfor %}
+</tbody></table></div></article>
+{% endblock %}

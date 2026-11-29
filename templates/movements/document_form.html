@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{{ page_title }} · Inventario Aurora{% endblock %}
+{% block title %}{{ page_title }} · Mercadex{% endblock %}
 {% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><a href="{% url 'movements:movement_list' %}">Movimientos</a><i data-lucide="chevron-right"></i><strong>{{ page_title }}</strong>{% endblock %}
 {% block content %}
 <section class="page-heading"><div><span class="eyebrow">Documento operativo</span><h1>{{ page_title }}</h1><p>{{ page_help }}</p></div></section>
@@ -17,10 +17,9 @@
     <div class="line-editor">
       {{ formset.management_form }}
       {% for error in formset.non_form_errors %}<div class="form-error">{{ error }}</div>{% endfor %}
-      <div class="line-table-head {% if kind == 'entry' %}entry-line{% endif %}"><span>Producto</span><span>Cantidad</span>{% if kind == 'entry' %}<span>Costo unitario</span>{% endif %}<span>Quitar</span></div>
       {% for line_form in formset %}
       <div class="line-row {% if kind == 'entry' %}entry-line{% endif %}">
-        {{ line_form.id }}<label><span class="sr-only">Producto</span>{{ line_form.product }}</label><label><span class="sr-only">Cantidad</span>{{ line_form.quantity }}</label>{% if kind == 'entry' %}<label><span class="sr-only">Costo unitario</span>{{ line_form.unit_cost }}</label>{% endif %}<label class="delete-line">{{ line_form.DELETE }}<span>Eliminar</span></label>
+        {{ line_form.id }}<label><span>Producto</span>{{ line_form.product }}</label><label><span>Cantidad</span>{{ line_form.quantity }}</label>{% if kind == 'entry' %}<label><span>Costo unitario</span>{{ line_form.unit_cost }}</label><label><span>Lote</span>{{ line_form.lot_code }}</label><label><span>Producción</span>{{ line_form.production_date }}</label><label><span>Vencimiento</span>{{ line_form.expiration_date }}</label><label><span>Condición</span>{{ line_form.received_condition }}</label>{% endif %}<label class="delete-line">{{ line_form.DELETE }}<span>Quitar línea</span></label>
         {% if line_form.errors %}<div class="line-errors">{% for field, errors in line_form.errors.items %}{% for error in errors %}<span>{{ error }}</span>{% endfor %}{% endfor %}</div>{% endif %}
       </div>
       {% endfor %}

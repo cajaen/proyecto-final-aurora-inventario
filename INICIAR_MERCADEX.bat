@@ -1,11 +1,11 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Aurora Inventario
+title Mercadex - Control de mercancia
 color 0F
 
 echo ==============================================
-echo         AURORA INVENTARIO - INICIO RAPIDO
+echo        MERCADEX - CONTROL DE MERCANCIA
 echo ==============================================
 echo.
 
@@ -36,14 +36,14 @@ if "%FIRST_RUN%"=="1" (
 
 echo [4/4] Abriendo http://127.0.0.1:8000/
 echo.
-echo Para detener Aurora, cierre esta ventana o presione Ctrl+C.
-if not defined AURORA_NO_BROWSER start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:8000/'"
+echo Para detener Mercadex, cierre esta ventana o presione Ctrl+C.
+if not defined MERCADEX_NO_BROWSER start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:8000/'"
 ".venv\Scripts\python.exe" manage.py runserver 127.0.0.1:8000 --noreload --no-color
 goto :end
 
 :error
 echo.
-echo No fue posible iniciar Aurora. Revise el mensaje anterior.
+echo No fue posible iniciar Mercadex. Revise el mensaje anterior.
 pause
 
 :end

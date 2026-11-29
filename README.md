@@ -1,22 +1,26 @@
-# Aurora Inventario
+# Mercadex · Sistema de Inventario de Mercancía
 
-Sistema web de inventario para administrar productos, categorías, proveedores, entradas, salidas, ajustes y reportes. La interfaz utiliza una apariencia clara inspirada en aplicaciones de productividad de Apple y ofrece vistas de cuadrícula, lista, detalles y modo compacto.
+Sistema web para una empresa distribuidora que necesita conocer sus existencias y controlar la vigencia de mercancía perecedera. La aplicación registra productos por lote, ubicación y vencimiento; conserva su trazabilidad desde la recepción hasta la salida y utiliza una interfaz clara inspirada en aplicaciones de productividad de Apple.
 
 ## Funciones disponibles
 
 - Acceso mediante usuarios y roles.
-- Panel con indicadores y actividad reciente.
+- Panel con inventario bajo, lotes próximos a vencer, vencidos, en cuarentena y actividad reciente.
 - Catálogo con búsqueda, categorías y cuatro modos de visualización.
 - Productos con archivo de imagen, URL externa, galería y marcador visual de respaldo.
 - Proveedores y asociación de productos.
-- Entradas, salidas y ajustes con registro inmutable de movimientos.
+- Recepciones con lote, producción, vencimiento y condición de aceptación.
+- Salidas con asignación automática FEFO: primero vence, primero sale.
+- Cuarentena, bloqueo y retiro de lotes para impedir su despacho.
+- Trazabilidad por lote, producto, ubicación, destinatario y responsable.
+- Salidas y ajustes con registro inmutable de movimientos.
 - Control transaccional para impedir existencias negativas.
 - Reportes filtrables de valorización, inventario bajo y movimientos, con exportación CSV y PDF.
 - Panel administrativo de Django.
 
 ## Inicio rápido
 
-En Windows, haga doble clic en `INICIAR_AURORA.bat`. El iniciador prepara el entorno cuando sea necesario, actualiza la base de datos, abre el navegador y ejecuta el servidor.
+En Windows, haga doble clic en `INICIAR_MERCADEX.bat`. El iniciador prepara el entorno cuando sea necesario, actualiza la base de datos, abre el navegador y ejecuta el servidor.
 
 También puede iniciarse manualmente:
 
@@ -55,9 +59,9 @@ El repositorio incluye Docker, PostgreSQL, Gunicorn, WhiteNoise, verificación d
 
 ```text
 accounts/     usuarios, roles y auditoría
-inventory/    categorías, productos, imágenes y existencias
+inventory/    categorías, productos, imágenes, lotes, vigencia y existencias
 suppliers/    proveedores y productos suministrados
-movements/    entradas, salidas, ajustes y libro de movimientos
+movements/    recepciones, salidas FEFO, ajustes y trazabilidad
 reports/      reportes y métricas
 specs/        especificaciones funcionales y técnicas
 docs/         backlog e historial de decisiones
@@ -71,4 +75,4 @@ La aplicación solo ofrece apariencia clara. Las miniaturas usan contenedores de
 
 ## Estado
 
-El catálogo, los usuarios, proveedores, operaciones y reportes están implementados. El proyecto dispone de inicio local por doble clic y despliegue reproducible mediante Docker o Render con PostgreSQL.
+El catálogo, los usuarios, proveedores, lotes, control de vigencia, operaciones y reportes están implementados. El proyecto dispone de inicio local por doble clic y despliegue reproducible mediante Docker o Render con PostgreSQL.

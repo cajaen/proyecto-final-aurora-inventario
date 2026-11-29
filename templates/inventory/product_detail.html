@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{{ product.name }} · Inventario Aurora{% endblock %}
+{% block title %}{{ product.name }} · Mercadex{% endblock %}
 {% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><a href="{% url 'inventory:product_list' %}">Catálogo</a><i data-lucide="chevron-right"></i><strong>{{ product.name }}</strong>{% endblock %}
 {% block content %}
 <section class="product-detail">
@@ -11,11 +11,12 @@
   </div>
   <div class="detail-panel">
     <div class="detail-actions"><a class="secondary-button" href="{% url 'inventory:product_update' product.pk %}"><i data-lucide="pencil"></i>Editar</a>{% if product.is_active %}<form method="post" action="{% url 'inventory:product_archive' product.pk %}" onsubmit="return confirm('¿Desactivar este producto?');">{% csrf_token %}<button class="secondary-button danger-button" type="submit"><i data-lucide="archive"></i>Desactivar</button></form>{% endif %}</div>
-    <span class="eyebrow">{{ product.category.name }}</span><h1>{{ product.name }}</h1><p class="product-sku">{{ product.sku }}{% if product.barcode %} · {{ product.barcode }}{% endif %}</p>
+    <span class="eyebrow">{{ product.category.name }}</span><h1>{{ product.name }}</h1><p class="product-sku">{% if product.brand %}{{ product.brand }} · {% endif %}{{ product.sku }}{% if product.presentation %} · {{ product.presentation }}{% endif %}{% if product.barcode %} · {{ product.barcode }}{% endif %}</p>
     <div class="detail-price"><strong>${{ product.price }}</strong><span>Costo ${{ product.cost }}</span></div>
     <p class="detail-description">{{ product.description|default:'Producto sin descripción adicional.' }}</p>
-    <div class="detail-stat-grid"><div><small>Existencia total</small><strong>{{ product.current_stock }}</strong></div><div><small>Mínimo</small><strong>{{ product.minimum_stock }}</strong></div><div><small>Unidad</small><strong>{{ product.get_unit_display }}</strong></div><div><small>Estado</small><strong>{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</strong></div></div>
+    <div class="detail-stat-grid"><div><small>Existencia total</small><strong>{{ product.current_stock }}</strong></div><div><small>Mínimo</small><strong>{{ product.minimum_stock }}</strong></div><div><small>Vigencia</small><strong>{{ product.get_shelf_life_type_display }}</strong></div><div><small>Almacenamiento</small><strong>{{ product.get_storage_condition_display }}</strong></div></div>
     <section class="location-stock"><h2>Disponibilidad por ubicación</h2>{% for stock in product.stock_levels.all %}<div><span><i data-lucide="map-pin"></i>{{ stock.location.name }} <small>{{ stock.location.code }}</small></span><strong>{{ stock.quantity }}</strong></div>{% empty %}<p>No hay existencias registradas.</p>{% endfor %}</section>
+    <section class="location-stock"><h2>Lotes disponibles</h2>{% for lot in product.lots.all %}<div><span><i data-lucide="calendar-clock"></i><a href="{% url 'inventory:lot_detail' lot.pk %}">{{ lot.code }}</a> <small>{% if lot.expiration_date %}vence {{ lot.expiration_date|date:'d/m/Y' }}{% else %}sin vencimiento{% endif %}</small></span><strong>{{ lot.total_quantity }}</strong></div>{% empty %}<p>No hay lotes registrados.</p>{% endfor %}</section>
     <section class="supplier-summary"><h2>Proveedores</h2>{% for link in product.supplier_links.all %}<div><span>{{ link.supplier.name }}</span><small>{% if link.is_preferred %}Preferido · {% endif %}${{ link.last_cost }}</small></div>{% empty %}<p>No hay proveedores asociados.</p>{% endfor %}</section>
   </div>
 </section>

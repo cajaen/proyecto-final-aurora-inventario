@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
-{% block title %}Resumen · Inventario Aurora{% endblock %}
+{% block title %}Resumen · Mercadex{% endblock %}
 {% block content %}
-<section class="page-heading"><div><span class="eyebrow">Vista general</span><h1>Panel de inventario</h1><p>Existencias y actividad reciente en un vistazo.</p></div><span class="date-pill"><i data-lucide="calendar-days"></i>{% now 'j \d\e F' %}</span></section>
+<section class="page-heading"><div><span class="eyebrow">Mercadex</span><h1>Control de mercancía</h1><p>Existencias, vigencia y actividad reciente en un vistazo.</p></div><div class="heading-actions"><a class="secondary-button" href="{% url 'movements:exit_create' %}"><i data-lucide="package-minus"></i>Registrar salida</a><a class="primary-button" href="{% url 'movements:entry_create' %}"><i data-lucide="package-plus"></i>Registrar recepción</a></div></section>
 <section class="metric-grid">
   <article class="metric-card"><span class="metric-icon blue"><i data-lucide="package"></i></span><div><small>Productos</small><strong>{{ product_count }}</strong><span>registrados</span></div></article>
-  <article class="metric-card"><span class="metric-icon indigo"><i data-lucide="folders"></i></span><div><small>Categorías</small><strong>{{ category_count }}</strong><span>activas</span></div></article>
-  <article class="metric-card"><span class="metric-icon cyan"><i data-lucide="truck"></i></span><div><small>Proveedores</small><strong>{{ supplier_count }}</strong><span>disponibles</span></div></article>
+  <article class="metric-card"><span class="metric-icon orange"><i data-lucide="calendar-clock"></i></span><div><small>Vencen en 30 días</small><strong>{{ expiring_lot_count }}</strong><span>lotes con existencia</span></div></article>
+  <article class="metric-card"><span class="metric-icon red"><i data-lucide="calendar-x"></i></span><div><small>Lotes vencidos</small><strong>{{ expired_lot_count }}</strong><span>requieren atención</span></div></article>
   <article class="metric-card"><span class="metric-icon {% if low_stock_count %}orange{% else %}green{% endif %}"><i data-lucide="triangle-alert"></i></span><div><small>Inventario bajo</small><strong>{{ low_stock_count }}</strong><span>requieren atención</span></div></article>
 </section>
 <section class="dashboard-grid">
@@ -19,5 +19,9 @@
       {% for movement in recent_movements %}<div><span class="activity-icon {{ movement.kind }}"><i data-lucide="{% if movement.kind == 'entry' %}arrow-down-left{% elif movement.kind == 'exit' %}arrow-up-right{% else %}refresh-cw{% endif %}"></i></span><span><strong>{{ movement.product.name }}</strong><small>{{ movement.reference }} · {{ movement.location.code }}</small></span><b class="{% if movement.quantity_delta > 0 %}positive{% else %}negative{% endif %}">{{ movement.quantity_delta }}</b></div>{% empty %}<div class="empty-state small"><i data-lucide="history"></i><p>Aún no se han confirmado movimientos.</p></div>{% endfor %}
     </div>
   </article>
+</section>
+<section class="dashboard-grid">
+  <article class="surface-card"><header class="card-header"><div><h2>Vigencia próxima</h2><p>Lotes ordenados por su fecha de vencimiento</p></div><a href="{% url 'inventory:lot_list' %}">Ver lotes</a></header><div class="document-list">{% for lot in expiring_lots %}<a href="{% url 'inventory:lot_detail' lot.pk %}"><span class="activity-icon {% if lot.days_to_expiry < 0 %}exit{% else %}adjustment{% endif %}"><i data-lucide="calendar-clock"></i></span><span><strong>{{ lot.product.name }}</strong><small>Lote {{ lot.code }} · {{ lot.expiration_date|date:'d/m/Y' }}</small></span><b class="{% if lot.days_to_expiry < 0 %}negative{% elif lot.days_to_expiry <= 30 %}warning-text{% endif %}">{{ lot.total_quantity }}</b></a>{% empty %}<p class="pane-empty">No hay lotes con vencimiento registrado.</p>{% endfor %}</div></article>
+  <article class="surface-card"><header class="card-header"><div><h2>Control sanitario</h2><p>Mercancía no disponible para despacho</p></div><a href="{% url 'inventory:lot_list' %}?status=quarantine">Revisar</a></header><div class="empty-state small"><i data-lucide="shield-alert"></i><h2>{{ quarantine_lot_count }} lotes en cuarentena</h2><p>Estos lotes permanecen separados del inventario despachable.</p></div></article>
 </section>
 {% endblock %}

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Adjustment, Entry, EntryLine, Exit, ExitLine, StockMovement
+from .models import Adjustment, Entry, EntryLine, Exit, ExitAllocation, ExitLine, Recipient, StockMovement
 
 
 class EntryLineInline(admin.TabularInline):
@@ -29,5 +29,7 @@ class ExitAdmin(admin.ModelAdmin):
 
 admin.site.register(Adjustment)
 admin.site.register(StockMovement)
+admin.site.register(Recipient)
+admin.site.register(ExitAllocation)
 
 # Register your models here.
