@@ -3,16 +3,16 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: aurora
-      POSTGRES_USER: aurora
-      POSTGRES_PASSWORD: aurora_local_password
+      POSTGRES_DB: mercadex
+      POSTGRES_USER: mercadex
+      POSTGRES_PASSWORD: mercadex_local_password
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aurora -d aurora"]
+      test: ["CMD-SHELL", "pg_isready -U mercadex -d mercadex"]
       interval: 5s
       timeout: 5s
       retries: 10
     volumes:
-      - aurora_postgres:/var/lib/postgresql
+      - mercadex_postgres:/var/lib/postgresql
 
   web:
     build: .
@@ -20,7 +20,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://aurora:aurora_local_password@database:5432/aurora
+      DATABASE_URL: postgresql://mercadex:mercadex_local_password@database:5432/mercadex
       DJANGO_SECRET_KEY: local-compose-secret-change-before-publication-1234567890
       DJANGO_DEBUG: "0"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
@@ -31,8 +31,8 @@ services:
       database:
         condition: service_healthy
     volumes:
-      - aurora_media:/app/media
+      - mercadex_media:/app/media
 
 volumes:
-  aurora_postgres:
-  aurora_media:
+  mercadex_postgres:
+  mercadex_media:

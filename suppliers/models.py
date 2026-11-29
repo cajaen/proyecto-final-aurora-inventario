@@ -36,5 +36,3 @@ class SupplierProduct(models.Model):
 
     def __str__(self):
         return f"{self.supplier} · {self.product}"
-
-# Create your models here.

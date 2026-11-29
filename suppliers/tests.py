@@ -33,5 +33,3 @@ class SupplierViewTests(TestCase):
         )
         supplier = Supplier.objects.get(tax_id="SUP-TEST-001")
         self.assertRedirects(response, reverse("suppliers:supplier_detail", args=[supplier.pk]))
-
-# Create your tests here.

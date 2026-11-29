@@ -3,12 +3,15 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.shortcuts import redirect, render
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from accounts.permissions import require_operator
+from accounts.models import AuditEvent
+from accounts.permissions import require_manager, require_operator
 
-from .forms import AdjustmentForm, EntryForm, EntryLineFormSet, ExitForm, ExitLineFormSet
-from .models import Adjustment, Entry, Exit, StockMovement
+from .forms import AdjustmentForm, EntryForm, EntryLineFormSet, ExitForm, ExitLineFormSet, RecipientForm
+from .models import Adjustment, DocumentStatus, Entry, Exit, Recipient, StockMovement
 from .services import apply_adjustment, confirm_entry, confirm_exit
 
 
@@ -46,7 +49,7 @@ def entry_create(request):
                 messages.error(request, f"La entrada quedó en borrador: {exc.messages[0]}")
         else:
             messages.success(request, f"La entrada {entry.reference} quedó guardada como borrador.")
-        return redirect("movements:movement_list")
+        return redirect("movements:entry_detail", pk=entry.pk)
     return render(request, "movements/entry_form.html", {"form": form, "formset": formset, "kind": "entry", "page_title": "Recepción de mercancía", "page_help": "Nueva entrada de mercancía: registra cantidades, lotes y vigencia de lo recibido."})
 
 
@@ -70,7 +73,7 @@ def exit_create(request):
                 messages.error(request, f"La salida quedó en borrador: {exc.messages[0]}")
         else:
             messages.success(request, f"La salida {exit_document.reference} quedó guardada como borrador.")
-        return redirect("movements:movement_list")
+        return redirect("movements:exit_detail", pk=exit_document.pk)
     return render(request, "movements/exit_form.html", {"form": form, "formset": formset, "kind": "exit", "page_title": "Nueva salida", "page_help": "Documenta un despacho, consumo, devolución o pérdida."})
 
 
@@ -88,4 +91,128 @@ def adjustment_create(request):
             return redirect("movements:movement_list")
     return render(request, "movements/adjustment_form.html", {"form": form})
 
-# Create your views here.
+
+@login_required
+def entry_detail(request, pk):
+    entry = get_object_or_404(
+        Entry.objects.select_related("supplier", "location", "created_by").prefetch_related("lines__product"), pk=pk
+    )
+    return render(request, "movements/entry_detail.html", {"entry": entry})
+
+
+@login_required
+def exit_detail(request, pk):
+    exit_document = get_object_or_404(
+        Exit.objects.select_related("recipient", "location", "created_by").prefetch_related(
+            "lines__product", "lines__allocations__lot"
+        ), pk=pk,
+    )
+    return render(request, "movements/exit_detail.html", {"exit_document": exit_document})
+
+
+@login_required
+@require_POST
+def entry_confirm(request, pk):
+    require_operator(request.user)
+    entry = get_object_or_404(Entry, pk=pk)
+    try:
+        confirm_entry(entry, request.user)
+        messages.success(request, f"La recepción {entry.reference} fue confirmada.")
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    return redirect("movements:entry_detail", pk=pk)
+
+
+@login_required
+@require_POST
+def exit_confirm(request, pk):
+    require_operator(request.user)
+    exit_document = get_object_or_404(Exit, pk=pk)
+    try:
+        confirm_exit(exit_document, request.user)
+        messages.success(request, f"El despacho {exit_document.reference} fue confirmado.")
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    return redirect("movements:exit_detail", pk=pk)
+
+
+def _cancel_draft(document, user):
+    if document.status != DocumentStatus.DRAFT:
+        raise ValidationError("Solo se pueden anular documentos en borrador.")
+    document.status = DocumentStatus.CANCELLED
+    document.save(update_fields=["status"])
+    AuditEvent.objects.create(
+        user=user, action="cancel_draft", resource=document.__class__.__name__, resource_id=str(document.pk)
+    )
+
+
+@login_required
+@require_POST
+def entry_cancel(request, pk):
+    require_operator(request.user)
+    entry = get_object_or_404(Entry, pk=pk)
+    try:
+        _cancel_draft(entry, request.user)
+        messages.success(request, f"La recepción {entry.reference} fue anulada.")
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    return redirect("movements:entry_detail", pk=pk)
+
+
+@login_required
+@require_POST
+def exit_cancel(request, pk):
+    require_operator(request.user)
+    exit_document = get_object_or_404(Exit, pk=pk)
+    try:
+        _cancel_draft(exit_document, request.user)
+        messages.success(request, f"El despacho {exit_document.reference} fue anulado.")
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    return redirect("movements:exit_detail", pk=pk)
+
+
+@login_required
+def recipient_list(request):
+    query = request.GET.get("q", "").strip()
+    recipients = Recipient.objects.annotate(dispatch_count=Count("exits"))
+    if query:
+        recipients = recipients.filter(
+            Q(name__icontains=query) | Q(identification__icontains=query) | Q(contact__icontains=query)
+        )
+    return render(request, "movements/recipient_list.html", {"recipients": recipients, "query": query})
+
+
+@login_required
+def recipient_detail(request, pk):
+    recipient = get_object_or_404(
+        Recipient.objects.prefetch_related("exits__location", "exits__lines"), pk=pk
+    )
+    return render(request, "movements/recipient_detail.html", {"recipient": recipient})
+
+
+def _recipient_form_view(request, recipient=None):
+    require_manager(request.user)
+    form = RecipientForm(request.POST or None, instance=recipient)
+    if request.method == "POST" and form.is_valid():
+        is_new = recipient is None
+        recipient = form.save()
+        AuditEvent.objects.create(
+            user=request.user,
+            action="create_recipient" if is_new else "update_recipient",
+            resource="Recipient",
+            resource_id=str(recipient.pk),
+        )
+        messages.success(request, f"Los datos de {recipient.name} fueron guardados.")
+        return redirect("movements:recipient_detail", pk=recipient.pk)
+    return render(request, "movements/recipient_form.html", {"form": form, "recipient": recipient})
+
+
+@login_required
+def recipient_create(request):
+    return _recipient_form_view(request)
+
+
+@login_required
+def recipient_update(request, pk):
+    return _recipient_form_view(request, get_object_or_404(Recipient, pk=pk))

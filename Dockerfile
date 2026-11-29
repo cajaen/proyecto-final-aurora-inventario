@@ -6,15 +6,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN addgroup --system aurora && adduser --system --ingroup aurora aurora
+RUN addgroup --system mercadex && adduser --system --ingroup mercadex mercadex
 
 COPY requirements.txt ./
 RUN python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
 COPY . .
-RUN chmod +x /app/scripts/start-production.sh && chown -R aurora:aurora /app
+RUN chmod +x /app/scripts/start-production.sh && chown -R mercadex:mercadex /app
 
-USER aurora
+USER mercadex
 
 EXPOSE 8000
 CMD ["/app/scripts/start-production.sh"]

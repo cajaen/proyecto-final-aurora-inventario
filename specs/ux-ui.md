@@ -30,3 +30,12 @@ La categoría activa, el texto de búsqueda y el orden forman parte de la URL pa
 ## Adaptación
 
 En pantallas pequeñas, la navegación lateral se convierte en un panel desplegable, las tablas permiten desplazamiento horizontal y las acciones mantienen un área táctil mínima de 40 píxeles.
+
+## Operación y trazabilidad
+
+- Las alertas de vencimiento utilizan color solo como refuerzo; el estado siempre aparece escrito.
+- La ficha de lote reúne existencia, vigencia, origen, ubicación, historial y control sanitario.
+- Las recepciones y salidas tienen una vista de detalle independiente del formulario.
+- Los borradores muestran acciones explícitas para confirmar o anular.
+- El detalle de salida presenta los lotes asignados por FEFO para facilitar auditoría.
+- Los destinatarios se muestran como fichas simples con estado, contacto, dirección y cantidad de despachos.

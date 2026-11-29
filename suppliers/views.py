@@ -49,5 +49,3 @@ def supplier_create(request):
 @login_required
 def supplier_update(request, pk):
     return supplier_form_view(request, get_object_or_404(Supplier, pk=pk))
-
-# Create your views here.

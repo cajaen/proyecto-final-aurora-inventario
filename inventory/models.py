@@ -236,5 +236,3 @@ class LotStock(models.Model):
 
     def __str__(self):
         return f"{self.lot} en {self.location.code}: {self.quantity}"
-
-# Create your models here.

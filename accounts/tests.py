@@ -33,4 +33,31 @@ class UserManagementTests(TestCase):
         self.client.force_login(auditor)
         self.assertEqual(self.client.get(reverse("accounts:user_list")).status_code, 403)
 
-# Create your tests here.
+    def test_admin_can_update_role_and_deactivate_account(self):
+        account = User.objects.create_user("warehouse-user", password="test-pass-123")
+        UserProfile.objects.create(user=account, role=UserProfile.Role.OPERATOR)
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("accounts:user_update", args=[account.pk]),
+            {
+                "first_name": "Carlos", "last_name": "Bodega", "email": "carlos@test.local",
+                "role": UserProfile.Role.AUDITOR, "job_title": "Revisor", "is_active": "",
+            },
+        )
+        self.assertRedirects(response, reverse("accounts:user_list"))
+        account.refresh_from_db()
+        self.assertFalse(account.is_active)
+        self.assertEqual(account.inventory_profile.role, UserProfile.Role.AUDITOR)
+
+    def test_admin_cannot_deactivate_current_account(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("accounts:user_update", args=[self.admin.pk]),
+            {
+                "first_name": "Admin", "last_name": "", "email": self.admin.email,
+                "role": UserProfile.Role.ADMIN, "job_title": "Administrador", "is_active": "",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.is_active)

@@ -1,22 +1,23 @@
 # Estrategia de pruebas
 
-## Capas
+| Capa | Cobertura |
+|---|---|
+| Modelo | imágenes, existencias, fechas, estados y restricciones únicas |
+| Servicio | recepción, FEFO, exclusión de vencidos/cuarentena y saldos negativos |
+| Vista | autenticación, roles, catálogo, destinatarios, documentos y exportaciones |
+| Integración | confirmación completa, asignaciones, movimientos y auditoría |
 
-| Capa | Propósito | Ejemplos |
-|---|---|---|
-| Modelo | comprobar cálculos y restricciones | suma por ubicación, imagen principal, mínimo de inventario |
-| Servicio | proteger reglas transaccionales | entrada, salida sin saldo suficiente, ajuste |
-| Vista | validar acceso y presentación | sesión obligatoria, filtros, cuatro modos de catálogo |
-| Integración | recorrer una operación completa | documento confirmado, existencias y auditoría |
+## Casos críticos automatizados
 
-## Criterios mínimos del incremento inicial
+- Una recepción confirmada crea lote, existencia y movimiento.
+- Una salida consume primero el lote válido que vence antes.
+- Vencidos y lotes en cuarentena no pueden despacharse.
+- Una salida insuficiente no altera ningún saldo.
+- Un encargado puede mantener destinatarios y estados de lote.
+- Un lote retirado no puede volver a disponibilidad.
+- El administrador puede cambiar roles y desactivar cuentas, pero no desactivar su propia sesión.
+- Las cuatro vistas del catálogo, los detalles operativos, CSV y PDF responden correctamente.
 
-- El sistema de diagnóstico de Django termina sin advertencias propias del proyecto.
-- Todas las pruebas automatizadas pasan con una base aislada.
-- No se crean movimientos parciales cuando una salida falla.
-- Cada modo del catálogo responde y conserva los productos filtrados.
-- Una imagen externa inválida no rompe la vista.
+## Integración continua
 
-## Automatización
-
-El flujo de integración continua instala dependencias, ejecuta el diagnóstico, comprueba que no falten migraciones y corre `pytest`. Una solicitud de cambio no debe integrarse si cualquiera de estas etapas falla.
+GitHub Actions instala dependencias, ejecuta `manage.py check`, confirma que no falten migraciones, recopila archivos estáticos y corre la suite completa. Un cambio no debe integrarse si alguna etapa falla.

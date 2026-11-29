@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Resumen · Mercadex{% endblock %}
 {% block content %}
-<section class="page-heading"><div><span class="eyebrow">Mercadex</span><h1>Control de mercancía</h1><p>Existencias, vigencia y actividad reciente en un vistazo.</p></div><div class="heading-actions"><a class="secondary-button" href="{% url 'movements:exit_create' %}"><i data-lucide="package-minus"></i>Registrar salida</a><a class="primary-button" href="{% url 'movements:entry_create' %}"><i data-lucide="package-plus"></i>Registrar recepción</a></div></section>
+<section class="page-heading"><div><span class="eyebrow">Mercadex</span><h1>Control de mercancía</h1><p>Existencias, vigencia y actividad reciente en un vistazo.</p></div>{% if can_operate_inventory %}<div class="heading-actions"><a class="secondary-button" href="{% url 'movements:exit_create' %}"><i data-lucide="package-minus"></i>Registrar salida</a><a class="primary-button" href="{% url 'movements:entry_create' %}"><i data-lucide="package-plus"></i>Registrar recepción</a></div>{% endif %}</section>
 <section class="metric-grid">
   <article class="metric-card"><span class="metric-icon blue"><i data-lucide="package"></i></span><div><small>Productos</small><strong>{{ product_count }}</strong><span>registrados</span></div></article>
   <article class="metric-card"><span class="metric-icon orange"><i data-lucide="calendar-clock"></i></span><div><small>Vencen en 30 días</small><strong>{{ expiring_lot_count }}</strong><span>lotes con existencia</span></div></article>

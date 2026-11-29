@@ -28,9 +28,10 @@
           <a href="{% url 'inventory:product_list' %}" class="{% if request.resolver_match.app_name == 'inventory' %}active{% endif %}"><i data-lucide="package-search"></i><span>Catálogo</span></a>
           <a href="{% url 'inventory:lot_list' %}" class="{% if request.resolver_match.url_name == 'lot_list' or request.resolver_match.url_name == 'lot_detail' %}active{% endif %}"><i data-lucide="calendar-clock"></i><span>Lotes y vigencia</span></a>
           <a href="{% url 'suppliers:supplier_list' %}" class="{% if request.resolver_match.app_name == 'suppliers' %}active{% endif %}"><i data-lucide="truck"></i><span>Proveedores</span></a>
-          <a href="{% url 'movements:movement_list' %}" class="{% if request.resolver_match.app_name == 'movements' %}active{% endif %}"><i data-lucide="arrow-left-right"></i><span>Recepciones y salidas</span></a>
+          <a href="{% url 'movements:movement_list' %}" class="{% if request.resolver_match.url_name == 'movement_list' or request.resolver_match.url_name == 'entry_create' or request.resolver_match.url_name == 'entry_detail' or request.resolver_match.url_name == 'exit_create' or request.resolver_match.url_name == 'exit_detail' or request.resolver_match.url_name == 'adjustment_create' %}active{% endif %}"><i data-lucide="arrow-left-right"></i><span>Recepciones y salidas</span></a>
+          <a href="{% url 'movements:recipient_list' %}" class="{% if request.resolver_match.url_name == 'recipient_list' or request.resolver_match.url_name == 'recipient_detail' or request.resolver_match.url_name == 'recipient_create' or request.resolver_match.url_name == 'recipient_update' %}active{% endif %}"><i data-lucide="building-2"></i><span>Destinatarios</span></a>
           <a href="{% url 'reports:report_index' %}" class="{% if request.resolver_match.app_name == 'reports' %}active{% endif %}"><i data-lucide="chart-no-axes-combined"></i><span>Reportes</span></a>
-          {% if user.is_superuser %}<a href="{% url 'accounts:user_list' %}" class="{% if request.resolver_match.app_name == 'accounts' %}active{% endif %}"><i data-lucide="users"></i><span>Usuarios</span></a>{% endif %}
+          {% if can_admin_users %}<a href="{% url 'accounts:user_list' %}" class="{% if request.resolver_match.app_name == 'accounts' %}active{% endif %}"><i data-lucide="users"></i><span>Usuarios</span></a>{% endif %}
         </nav>
         <div class="sidebar-footer">
           <div class="user-chip">
@@ -47,7 +48,7 @@
         <header class="topbar glass-panel">
           <button class="icon-button mobile-only" id="menu-toggle" aria-label="Abrir navegación"><i data-lucide="menu"></i></button>
           <div class="breadcrumbs">{% block breadcrumbs %}<span>Inventario</span><i data-lucide="chevron-right"></i><strong>Resumen</strong>{% endblock %}</div>
-          <div class="topbar-actions"><a class="icon-button" href="{% url 'inventory:category_manage' %}" title="Administrar categorías"><i data-lucide="folders"></i></a><a class="primary-button compact" href="{% url 'inventory:product_create' %}"><i data-lucide="plus"></i>Nuevo producto</a></div>
+          {% if can_manage_inventory %}<div class="topbar-actions"><a class="icon-button" href="{% url 'inventory:category_manage' %}" title="Administrar categorías"><i data-lucide="folders"></i></a><a class="primary-button compact" href="{% url 'inventory:product_create' %}"><i data-lucide="plus"></i>Nuevo producto</a></div>{% endif %}
         </header>
         <main class="content">
           {% if messages %}

@@ -2,49 +2,33 @@
 
 ## 29 de noviembre de 2026 · Descubrimiento y arquitectura
 
-- Rol asistido: analista y arquitecto.
-- Objetivo: transformar los seis módulos solicitados en una arquitectura modular.
-- Propuesta aceptada: Django, servicios transaccionales, catálogo con múltiples vistas y libro de movimientos.
-- Decisión humana: mantener una aplicación clara, excluir modo oscuro y posponer la presentación.
-- Evidencia: especificaciones de arquitectura, reglas y modelo de datos.
+- Roles asistidos: analista, arquitecto y diseñador de experiencia.
+- Decisiones humanas: aplicación web clara, paleta azul tipo Apple, sin modo oscuro y sin módulo de compras.
+- Resultado: monolito modular Django con catálogo, proveedores, operaciones y reportes.
 
 ## 29 de noviembre de 2026 · Primer incremento
 
-- Rol asistido: implementador y revisor.
-- Objetivo: construir una base ejecutable con datos de demostración.
-- Cambios aceptados: autenticación, catálogo, proveedores, movimientos, reportes iniciales y diseño claro con glasmorfismo controlado.
-- Controles humanos: dependencias aisladas en entorno virtual, servicios atómicos y pruebas de inventario negativo.
-- Pendientes declarados: formularios operativos completos, exportaciones, permisos detallados y despliegue.
+- Roles asistidos: implementador y revisor.
+- Resultado: autenticación, catálogo con cuatro vistas, proveedores, movimientos, datos demostrativos e inicio local.
+- Revisión humana: se solicitaron imágenes estables, iconos Lucide, formularios sin recortes y español consistente.
 
-## 29 de noviembre de 2026 · Operaciones de inventario
+## 29 de noviembre de 2026 · Operaciones y calidad
 
-- Rol asistido: implementador y evaluador de pruebas.
-- Historias relacionadas: HU-04 y HU-05.
-- Propuesta aceptada: documentos con varias líneas, guardado en borrador y confirmación explícita.
-- Salvaguardas: productos no repetidos, variación distinta de cero, transacciones atómicas y rechazo de saldo negativo.
-- Validación: pruebas de entrada confirmada, salida rechazada sin cambios, acceso a formularios y restricción para auditor.
+- Roles asistidos: desarrollador, evaluador de pruebas y especialista de seguridad.
+- Resultado: borradores, confirmaciones atómicas, ajustes, permisos, CSV, PDF, Docker, PostgreSQL y Render.
+- Controles: rechazo de saldos negativos, auditoría y pruebas automatizadas.
 
-## 29 de noviembre de 2026 · Administración y reportes
+## 29 de noviembre de 2026 · Reorientación a Mercadex
 
-- Rol asistido: desarrollador y revisor funcional.
-- Historias relacionadas: HU-01, HU-02, HU-03 y HU-06.
-- Cambios aceptados: usuarios con roles, mantenimiento de catálogo, proveedores asociados, filtros y CSV.
-- Decisión de facilidad de uso: agregar un iniciador de doble clic que conserva los datos existentes.
-- Validación: diagnóstico de Django, pruebas de permisos, edición, creación de proveedores y exportación.
+- Contexto humano: distribuidor de mercancía sin control fiable de existencias ni vigencia de perecederos.
+- Decisión: conservar el inventario existente y añadir trazabilidad por lote, no órdenes de compra.
+- Resultado: marca Mercadex, lotes, vencimiento, almacenamiento, cuarentena, bloqueo, retiro y alertas.
+- Regla implementada: FEFO para elegir automáticamente el lote válido con vencimiento más cercano.
+- Evidencia: migración compatible, datos demostrativos y pruebas de lotes vencidos y retenidos.
 
-## 29 de noviembre de 2026 · PDF y endurecimiento
+## 29 de noviembre de 2026 · Cierre funcional
 
-- Rol asistido: especialista de calidad y seguridad.
-- Historias relacionadas: finalización de HU-06 y avance de HU-07.
-- Cambios aceptados: PDF generado en el servidor, límite de imágenes y controles configurables para HTTPS.
-- Decisión humana pendiente: proveedor de alojamiento y base de datos definitiva.
-- Validación: documento con firma PDF, revisión de despliegue y conjunto completo de pruebas.
-
-## 29 de noviembre de 2026 · Despliegue reproducible
-
-- Rol asistido: ingeniero de plataforma y revisor operativo.
-- Historia relacionada: HU-07.
-- Propuesta aceptada: contenedor Linux, PostgreSQL, Gunicorn, WhiteNoise y Blueprint de Render.
-- Controles: proceso sin privilegios, secretos por entorno, diagnóstico de salud y volúmenes locales persistentes.
-- Limitación documentada: los archivos subidos requieren almacenamiento persistente en un entorno público.
-- Validación: pruebas de salud y administrador inicial, recolección estática, diagnóstico de producción y configuración de Compose.
+- Roles asistidos: revisor de producto, implementador y auditor documental.
+- Resultado: gestión visual del estado de lote, destinatarios, detalle de recepciones y despachos, confirmación/anulación desde el detalle y edición segura de perfiles.
+- Limpieza: identidad anterior retirada de configuración, archivos generados eliminados y especificaciones reconciliadas con la aplicación final.
+- Verificación: diagnóstico Django, migraciones, exportaciones y suite automatizada.

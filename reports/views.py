@@ -176,5 +176,3 @@ def build_table(rows, widths_mm):
         )
     )
     return table
-
-# Create your views here.

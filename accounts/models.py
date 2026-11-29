@@ -30,5 +30,3 @@ class AuditEvent(models.Model):
 
     def __str__(self):
         return f"{self.action}: {self.resource}"
-
-# Create your models here.

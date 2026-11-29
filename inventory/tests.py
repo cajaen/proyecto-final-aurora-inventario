@@ -6,7 +6,7 @@ from django.urls import reverse
 
 from accounts.models import UserProfile
 
-from .models import Category, Product, ProductImage, StockLevel, StockLocation
+from .models import Category, Lot, Product, ProductImage, StockLevel, StockLocation
 
 
 class ProductModelTests(TestCase):
@@ -87,4 +87,27 @@ class ProductViewTests(TestCase):
         self.product.refresh_from_db()
         self.assertFalse(self.product.is_active)
 
-# Create your tests here.
+    def test_manager_can_place_lot_in_quarantine(self):
+        manager = User.objects.create_user("lot-manager", password="test-pass-123")
+        UserProfile.objects.create(user=manager, role=UserProfile.Role.MANAGER)
+        lot = Lot.objects.create(product=self.product, code="LOT-001")
+        self.client.force_login(manager)
+        response = self.client.post(
+            reverse("inventory:lot_update_status", args=[lot.pk]),
+            {"control_status": Lot.ControlStatus.QUARANTINE, "notes": "Pendiente de inspección"},
+        )
+        self.assertRedirects(response, reverse("inventory:lot_detail", args=[lot.pk]))
+        lot.refresh_from_db()
+        self.assertEqual(lot.control_status, Lot.ControlStatus.QUARANTINE)
+
+    def test_recalled_lot_cannot_return_to_available(self):
+        manager = User.objects.create_user("recall-manager", password="test-pass-123")
+        UserProfile.objects.create(user=manager, role=UserProfile.Role.MANAGER)
+        lot = Lot.objects.create(product=self.product, code="LOT-RECALL", control_status=Lot.ControlStatus.RECALLED)
+        self.client.force_login(manager)
+        self.client.post(
+            reverse("inventory:lot_update_status", args=[lot.pk]),
+            {"control_status": Lot.ControlStatus.AVAILABLE, "notes": "Intento de reversión"},
+        )
+        lot.refresh_from_db()
+        self.assertEqual(lot.control_status, Lot.ControlStatus.RECALLED)

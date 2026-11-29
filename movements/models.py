@@ -158,5 +158,3 @@ class StockMovement(models.Model):
 
     def __str__(self):
         return f"{self.reference} · {self.quantity_delta}"
-
-# Create your models here.

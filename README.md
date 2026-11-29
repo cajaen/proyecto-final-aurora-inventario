@@ -4,7 +4,7 @@ Sistema web para una empresa distribuidora que necesita conocer sus existencias 
 
 ## Funciones disponibles
 
-- Acceso mediante usuarios y roles.
+- Acceso mediante usuarios y roles administrables, con activación y desactivación segura.
 - Panel con inventario bajo, lotes próximos a vencer, vencidos, en cuarentena y actividad reciente.
 - Catálogo con búsqueda, categorías y cuatro modos de visualización.
 - Productos con archivo de imagen, URL externa, galería y marcador visual de respaldo.
@@ -13,6 +13,9 @@ Sistema web para una empresa distribuidora que necesita conocer sus existencias 
 - Salidas con asignación automática FEFO: primero vence, primero sale.
 - Cuarentena, bloqueo y retiro de lotes para impedir su despacho.
 - Trazabilidad por lote, producto, ubicación, destinatario y responsable.
+- Gestión de clientes, sucursales y otros destinatarios de mercancía.
+- Detalle de cada recepción y despacho, con confirmación o anulación de borradores.
+- Identificación de los lotes y cantidades asignados a cada línea de salida.
 - Salidas y ajustes con registro inmutable de movimientos.
 - Control transaccional para impedir existencias negativas.
 - Reportes filtrables de valorización, inventario bajo y movimientos, con exportación CSV y PDF.
@@ -49,7 +52,7 @@ Estas credenciales son exclusivamente para el entorno académico local y deben c
 .\.venv\Scripts\python -m pytest
 ```
 
-Las pruebas cubren autenticación, vistas del catálogo, imágenes, existencias, permisos operativos y confirmación segura de entradas y salidas.
+Las pruebas cubren autenticación, perfiles, catálogo, imágenes, destinatarios, lotes, FEFO, vencimientos, permisos, documentos, reportes y confirmación transaccional.
 
 ## Despliegue
 
@@ -75,4 +78,4 @@ La aplicación solo ofrece apariencia clara. Las miniaturas usan contenedores de
 
 ## Estado
 
-El catálogo, los usuarios, proveedores, lotes, control de vigencia, operaciones y reportes están implementados. El proyecto dispone de inicio local por doble clic y despliegue reproducible mediante Docker o Render con PostgreSQL.
+El producto funcional está completo: catálogo, usuarios, proveedores, destinatarios, lotes, vigencia, operaciones, trazabilidad y reportes. No incluye compras ni facturación. El proyecto dispone de inicio local por doble clic y despliegue reproducible mediante Docker o Render con PostgreSQL.

@@ -10,7 +10,7 @@ from accounts.models import UserProfile
 from inventory.models import Category, Lot, LotStock, Product, StockLevel, StockLocation
 from suppliers.models import Supplier
 
-from .models import DocumentStatus, Entry, EntryLine, Exit, ExitAllocation, ExitLine, StockMovement
+from .models import DocumentStatus, Entry, EntryLine, Exit, ExitAllocation, ExitLine, Recipient, StockMovement
 from .services import confirm_entry, confirm_exit
 
 
@@ -121,8 +121,9 @@ class MovementViewTests(TestCase):
             **self.line_management(),
         }
         response = self.client.post(reverse("movements:entry_create"), payload)
-        self.assertRedirects(response, reverse("movements:movement_list"))
-        self.assertEqual(Entry.objects.get(reference="ENT-WEB-001").status, DocumentStatus.CONFIRMED)
+        entry = Entry.objects.get(reference="ENT-WEB-001")
+        self.assertRedirects(response, reverse("movements:entry_detail", args=[entry.pk]))
+        self.assertEqual(entry.status, DocumentStatus.CONFIRMED)
         self.assertEqual(StockLevel.objects.get(product=self.product, location=self.location).quantity, Decimal("5"))
 
     def test_operator_can_open_document_forms(self):
@@ -150,9 +151,35 @@ class MovementViewTests(TestCase):
             **self.line_management(),
         }
         response = self.client.post(reverse("movements:exit_create"), payload)
-        self.assertRedirects(response, reverse("movements:movement_list"))
-        self.assertEqual(Exit.objects.get(reference="SAL-WEB-001").status, DocumentStatus.DRAFT)
+        exit_document = Exit.objects.get(reference="SAL-WEB-001")
+        self.assertRedirects(response, reverse("movements:exit_detail", args=[exit_document.pk]))
+        self.assertEqual(exit_document.status, DocumentStatus.DRAFT)
         self.assertEqual(StockLevel.objects.get(product=self.product, location=self.location).quantity, Decimal("2"))
+
+    def test_manager_can_create_recipient(self):
+        self.user.inventory_profile.role = UserProfile.Role.MANAGER
+        self.user.inventory_profile.save()
+        response = self.client.post(
+            reverse("movements:recipient_create"),
+            {
+                "name": "Sucursal Norte", "identification": "CLI-001", "contact": "Ana",
+                "address": "Colón", "is_active": "on",
+            },
+        )
+        recipient = Recipient.objects.get(name="Sucursal Norte", is_active=True)
+        self.assertRedirects(response, reverse("movements:recipient_detail", args=[recipient.pk]))
+        self.assertEqual(self.client.get(reverse("movements:recipient_detail", args=[recipient.pk])).status_code, 200)
+
+    def test_entry_and_exit_detail_pages_are_available(self):
+        entry = Entry.objects.create(
+            reference="ENT-DETAIL", supplier=self.supplier, location=self.location,
+            document_date=date.today(), created_by=self.user,
+        )
+        exit_document = Exit.objects.create(
+            reference="SAL-DETAIL", location=self.location, document_date=date.today(), created_by=self.user,
+        )
+        self.assertEqual(self.client.get(reverse("movements:entry_detail", args=[entry.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("movements:exit_detail", args=[exit_document.pk])).status_code, 200)
 
     def test_auditor_cannot_open_operational_form(self):
         auditor = User.objects.create_user("auditor", password="test-pass-123")
@@ -160,5 +187,3 @@ class MovementViewTests(TestCase):
         self.client.force_login(auditor)
         response = self.client.get(reverse("movements:adjustment_create"))
         self.assertEqual(response.status_code, 403)
-
-# Create your tests here.

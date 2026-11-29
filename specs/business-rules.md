@@ -1,14 +1,31 @@
-# Reglas de negocio
+# Reglas de negocio de Mercadex
+
+## Catálogo y vigencia
 
 1. El SKU identifica de forma única cada producto.
-2. Un producto pertenece a una categoría activa y utiliza una unidad de medida definida.
-3. Cada producto puede tener varias imágenes, pero solo una imagen principal.
-4. Una imagen puede proceder de un archivo o de una URL, no de ambas fuentes al mismo tiempo.
-5. Una entrada o salida comienza como borrador.
-6. Solo los documentos en borrador pueden confirmarse.
-7. Confirmar una entrada aumenta la existencia y registra el costo recibido.
-8. Confirmar una salida requiere existencia suficiente para cada línea.
-9. Una operación no puede dejar existencias negativas.
-10. Los documentos confirmados generan movimientos inmutables.
-11. Un ajuste requiere una referencia, un motivo y un usuario responsable.
-12. Los registros operativos no se eliminan para corregir cantidades; se compensan mediante ajustes.
+2. Todo producto pertenece a una categoría y define unidad, costo, precio, existencia mínima y condición de almacenamiento.
+3. Los productos perecederos requieren lote y fecha de vencimiento en cada recepción.
+4. La fecha de producción nunca puede ser posterior al vencimiento.
+5. Un lote se identifica de forma única dentro de un producto y conserva su proveedor, recepción, vigencia y estado sanitario.
+6. Los estados disponibles son: disponible, cuarentena, bloqueado y retirado.
+7. Un lote retirado no puede volver a disponibilidad.
+
+## Recepciones, salidas y ajustes
+
+8. Una recepción o salida comienza como borrador y puede confirmarse una sola vez.
+9. Confirmar una recepción aumenta el lote y la existencia agregada de su producto en una única transacción.
+10. Un mismo documento puede contener varios lotes del mismo producto, pero no repetir la combinación producto-lote.
+11. Las salidas usan FEFO: asignan primero el lote disponible con vencimiento válido más cercano.
+12. Un lote vencido, en cuarentena, bloqueado o retirado no puede despacharse.
+13. La vigencia restante debe respetar el mínimo definido por producto al momento del despacho.
+14. Ninguna operación puede dejar cantidades negativas ni cambios parciales.
+15. Un documento confirmado genera movimientos inmutables por producto, lote y ubicación.
+16. Los borradores pueden anularse; los documentos confirmados se corrigen mediante ajustes trazables.
+17. Cada salida puede identificar un destinatario activo o un destino alternativo.
+
+## Acceso y auditoría
+
+18. El administrador mantiene usuarios y roles; el encargado administra catálogo, proveedores, destinatarios y lotes.
+19. El operador registra recepciones, salidas y ajustes; el auditor consulta sin modificar inventario.
+20. Crear o editar usuarios, productos, proveedores, destinatarios y estados de lote genera eventos de auditoría.
+21. Desactivar una cuenta conserva su historial y evita nuevos inicios de sesión.

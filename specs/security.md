@@ -1,26 +1,25 @@
 # Seguridad y control de acceso
 
-## Autenticación y roles
+## Roles
 
-- Toda pantalla operativa requiere sesión iniciada.
-- Los roles definidos son administrador, encargado, operador y auditor.
-- El administrador mantiene configuración y usuarios.
-- El encargado supervisa catálogo, proveedores y documentos.
-- El operador prepara entradas, salidas y ajustes.
-- El auditor dispone de consulta y reportes sin modificación de existencias.
+- **Administrador:** usuarios, roles y acceso completo.
+- **Encargado:** catálogo, proveedores, destinatarios, lotes y operaciones.
+- **Operador:** recepciones, salidas y ajustes.
+- **Auditor:** consulta y reportes sin modificación de inventario.
 
-La matriz de permisos se aplicará tanto en la interfaz como en el servidor; ocultar un botón nunca sustituye la autorización de la operación.
+Los clientes y sucursales se registran como destinatarios de mercancía, no como cuentas internas. El proyecto no incluye compras en línea ni un portal comercial.
+
+Las restricciones se comprueban en el servidor. Ocultar un botón nunca sustituye la autorización.
 
 ## Controles
 
-- Protección CSRF en formularios.
-- Contraseñas almacenadas con el mecanismo de hash de Django.
-- Clave secreta, modo de depuración y hosts permitidos configurables por entorno.
-- Actualizaciones de inventario dentro de transacciones atómicas y con bloqueo de filas.
-- Rechazo de existencias negativas.
-- Auditoría de cambios relevantes y libro de movimientos inmutable.
-- Restricción de tipo y tamaño de archivos en la etapa de endurecimiento previa al despliegue.
+- Sesión obligatoria, protección CSRF y contraseñas con hash de Django.
+- Cookies HTTP-only; HTTPS, HSTS y hosts confiables configurables por entorno.
+- Clave secreta y credenciales fuera del repositorio.
+- Transacciones atómicas y bloqueo de filas durante cambios de existencia.
+- Exclusión de mercancía vencida, retenida o con vigencia insuficiente.
+- Eventos de auditoría para usuarios, catálogo, proveedores, destinatarios, documentos y lotes.
+- Documentos confirmados y movimientos no se eliminan.
+- Imágenes limitadas a 5 MB y sustitución visual segura ante errores de carga.
 
-## Datos de demostración
-
-Las credenciales incluidas en la carga inicial son únicamente locales. Un despliegue debe desactivar esas cuentas o exigir el cambio inmediato de contraseña.
+Las cuentas de demostración son exclusivamente locales y deben reemplazarse antes de un despliegue real.

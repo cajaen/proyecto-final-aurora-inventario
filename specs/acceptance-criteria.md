@@ -1,25 +1,34 @@
 # Criterios de aceptación
 
-## Catálogo
+## Acceso
 
-- Un usuario autenticado puede buscar por nombre, SKU o código de barras.
-- Puede filtrar por categoría y ordenar resultados.
-- Puede alternar entre cuadrícula, lista, detalles y vista compacta.
-- Las imágenes mantienen dimensiones estables y muestran un marcador si fallan.
+- Todas las pantallas funcionales requieren autenticación.
+- El administrador puede crear, editar y desactivar usuarios sin borrar historial.
+- Encargados y operadores acceden solo a las operaciones autorizadas.
+- El auditor puede consultar inventario, trazabilidad y reportes, pero no modificar cantidades.
 
-## Inventario
+## Catálogo y lotes
 
-- Confirmar una entrada aumenta existencias y crea movimientos.
-- Confirmar una salida reduce existencias y crea movimientos.
-- Una salida superior a la existencia disponible es rechazada sin cambios parciales.
-- Las existencias se consultan por producto y ubicación.
-- Un operador puede guardar una entrada o salida como borrador.
-- Un documento puede incluir varios productos sin repetirlos.
-- Un ajuste exige una variación distinta de cero y un motivo.
+- El usuario puede buscar por nombre, SKU o código de barras y alternar entre cuatro vistas.
+- Un producto registra marca, presentación, control de vigencia, almacenamiento y días mínimos para despacho.
+- La recepción exige lote y vencimiento para productos perecederos.
+- El encargado puede cambiar el estado del lote desde la aplicación.
+- Un lote retirado no puede reactivarse.
+- La ficha del lote muestra origen, ubicación, vigencia, existencia e historial.
 
-## Seguridad
+## Operaciones
 
-- Las pantallas funcionales requieren autenticación.
-- Las operaciones registran el usuario responsable.
-- El auditor puede consultar movimientos, pero no abrir formularios operativos.
-- Las credenciales de producción no se almacenan en el repositorio.
+- Confirmar una recepción aumenta existencias y genera movimientos por lote.
+- Confirmar una salida asigna lotes mediante FEFO y muestra la asignación en su detalle.
+- Los lotes vencidos o no disponibles quedan excluidos del despacho.
+- Una salida insuficiente se rechaza sin cambios parciales.
+- Los borradores pueden confirmarse o anularse desde su detalle.
+- Un ajuste requiere referencia, variación distinta de cero, motivo y responsable.
+- Los destinatarios pueden crearse, editarse y desactivarse desde la interfaz.
+
+## Reportes y calidad
+
+- El panel muestra inventario bajo, vencimientos, cuarentena y actividad reciente.
+- Los reportes incluyen lotes próximos a vencer, vencidos y movimientos filtrados.
+- CSV y PDF se generan con los filtros activos y contienen el lote cuando aplica.
+- El diagnóstico de Django, la comprobación de migraciones y todas las pruebas automatizadas finalizan correctamente.

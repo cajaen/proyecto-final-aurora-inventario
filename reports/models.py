@@ -1,3 +1,1 @@
-from django.db import models
-
-# Create your models here.
+"""El módulo de reportes consulta los modelos de inventario y movimientos; no duplica datos."""
