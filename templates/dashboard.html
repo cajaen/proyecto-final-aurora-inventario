@@ -11,12 +11,12 @@
 <section class="dashboard-grid">
   <article class="surface-card"><header class="card-header"><div><h2>Productos por reponer</h2><p>Niveles iguales o menores al mínimo</p></div><a href="{% url 'reports:report_index' %}">Ver reporte</a></header>
     <div class="mini-list">
-      {% for product in low_stock %}<a href="{{ product.get_absolute_url }}"><img src="{{ product.primary_image_url }}" alt=""><span><strong>{{ product.name }}</strong><small>{{ product.sku }} · mínimo {{ product.minimum_stock }}</small></span><b>{{ product.current_stock }}</b></a>{% empty %}<div class="empty-state small"><i data-lucide="circle-check-big"></i><p>No hay productos con inventario bajo.</p></div>{% endfor %}
+      {% for product in low_stock %}<a href="{{ product.get_absolute_url }}"><img src="{{ product.primary_image_url }}" alt=""><span><strong>{{ product.name }}</strong><small>{{ product.sku }} · mínimo {{ product.minimum_stock|floatformat:"0" }}</small></span><b>{{ product.current_stock|floatformat:"0" }}</b></a>{% empty %}<div class="empty-state small"><i data-lucide="circle-check-big"></i><p>No hay productos con inventario bajo.</p></div>{% endfor %}
     </div>
   </article>
   <article class="surface-card"><header class="card-header"><div><h2>Actividad reciente</h2><p>Últimos movimientos confirmados</p></div><a href="{% url 'movements:movement_list' %}">Ver movimientos</a></header>
     <div class="activity-list">
-      {% for movement in recent_movements %}<div><span class="activity-icon {{ movement.kind }}"><i data-lucide="{% if movement.kind == 'entry' %}arrow-down-left{% elif movement.kind == 'exit' %}arrow-up-right{% else %}refresh-cw{% endif %}"></i></span><span><strong>{{ movement.product.name }}</strong><small>{{ movement.reference }} · {{ movement.location.code }}</small></span><b class="{% if movement.quantity_delta > 0 %}positive{% else %}negative{% endif %}">{{ movement.quantity_delta }}</b></div>{% empty %}<div class="empty-state small"><i data-lucide="history"></i><p>Aún no se han confirmado movimientos.</p></div>{% endfor %}
+      {% for movement in recent_movements %}<div><span class="activity-icon {{ movement.kind }}"><i data-lucide="{% if movement.kind == 'entry' %}arrow-down-left{% elif movement.kind == 'exit' %}arrow-up-right{% else %}refresh-cw{% endif %}"></i></span><span><strong>{{ movement.product.name }}</strong><small>{{ movement.reference }} · {{ movement.location.code }}</small></span><b class="{% if movement.quantity_delta > 0 %}positive{% else %}negative{% endif %}">{{ movement.quantity_delta|floatformat:"0" }}</b></div>{% empty %}<div class="empty-state small"><i data-lucide="history"></i><p>Aún no se han confirmado movimientos.</p></div>{% endfor %}
     </div>
   </article>
 </section>

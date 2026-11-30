@@ -9,12 +9,14 @@
     <div class="pane-title"><span>Categorías</span><i data-lucide="folder-tree"></i></div>
     <a class="category-link {% if not selected_category %}active{% endif %}" href="?view={{ view_mode }}&order={{ ordering }}"><i data-lucide="archive"></i><span>Todos los productos</span></a>
     {% for category in category_roots %}
-      <a class="category-link category-parent {% if selected_category.pk == category.pk %}active{% endif %}" href="?category={{ category.slug }}&view={{ view_mode }}&order={{ ordering }}">
-        <i data-lucide="{% if category.children.all %}folder-tree{% else %}folder{% endif %}"></i><span>{{ category.name }}</span>
-      </a>
-      {% if category.children.all %}<div class="category-children" aria-label="Subcategorías de {{ category.name }}">
-        {% for child in category.children.all %}<a class="category-link category-child {% if selected_category.pk == child.pk %}active{% endif %}" href="?category={{ child.slug }}&view={{ view_mode }}&order={{ ordering }}"><i data-lucide="corner-down-right"></i><span>{{ child.name }}</span></a>{% endfor %}
-      </div>{% endif %}
+      <div class="category-group">
+        <a class="category-link category-parent {% if selected_category.pk == category.pk %}active{% endif %}" href="?category={{ category.slug }}&view={{ view_mode }}&order={{ ordering }}">
+          <i data-lucide="{% if category.children.all %}folder-open{% else %}folder{% endif %}"></i><span>{{ category.name }}</span>
+        </a>
+        {% if category.children.all %}<div class="category-children" aria-label="Contenido de {{ category.name }}">
+          {% for child in category.children.all %}<a class="category-link category-child {% if selected_category.pk == child.pk %}active{% endif %}" href="?category={{ child.slug }}&view={{ view_mode }}&order={{ ordering }}"><i data-lucide="folder"></i><span>{{ child.name }}</span></a>{% endfor %}
+        </div>{% endif %}
+      </div>
     {% empty %}<p class="pane-empty">No hay categorías.</p>{% endfor %}
   </aside>
 
@@ -44,17 +46,17 @@
       {% if view_mode == 'grid' %}
         <div class="product-grid">
           {% for product in products %}<a class="product-card" href="{{ product.get_absolute_url }}">
-            <figure class="product-media"><img src="{{ product.primary_image_url }}" alt="{{ product.name }}" loading="lazy"><span class="stock-badge {% if product.is_low_stock %}warning{% endif %}">{{ product.current_stock }} {{ product.get_unit_display|lower }}</span></figure>
+            <figure class="product-media"><img src="{{ product.primary_image_url }}" alt="{{ product.name }}" loading="lazy"><span class="stock-badge {% if product.is_low_stock %}warning{% endif %}">{{ product.current_stock|floatformat:"0" }} {{ product.get_unit_display|lower }}</span></figure>
             <div class="product-card-body"><small>{{ product.category.name }}</small><h3>{{ product.name }}</h3><p>{{ product.sku }}</p><div><strong>${{ product.price }}</strong><span class="status-dot {% if product.is_active %}active{% endif %}">{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</span></div></div>
           </a>{% endfor %}
         </div>
       {% elif view_mode == 'details' %}
         <div class="details-table-wrap"><table class="details-table"><thead><tr><th>Producto</th><th>SKU</th><th>Categoría</th><th>Existencia</th><th>Precio</th><th>Estado</th></tr></thead><tbody>
-          {% for product in products %}<tr onclick="location.href='{{ product.get_absolute_url }}'"><td><span class="table-product"><img src="{{ product.primary_image_url }}" alt=""><strong>{{ product.name }}</strong></span></td><td>{{ product.sku }}</td><td>{{ product.category.name }}</td><td><span class="stock-text {% if product.is_low_stock %}warning{% endif %}">{{ product.current_stock }}</span></td><td>${{ product.price }}</td><td><span class="status-dot {% if product.is_active %}active{% endif %}">{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</span></td></tr>{% endfor %}
+          {% for product in products %}<tr onclick="location.href='{{ product.get_absolute_url }}'"><td><span class="table-product"><img src="{{ product.primary_image_url }}" alt=""><strong>{{ product.name }}</strong></span></td><td>{{ product.sku }}</td><td>{{ product.category.name }}</td><td><span class="stock-text {% if product.is_low_stock %}warning{% endif %}">{{ product.current_stock|floatformat:"0" }}</span></td><td>${{ product.price }}</td><td><span class="status-dot {% if product.is_active %}active{% endif %}">{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</span></td></tr>{% endfor %}
         </tbody></table></div>
       {% else %}
         <div class="product-list {% if view_mode == 'compact' %}compact-list{% endif %}">
-          {% for product in products %}<a href="{{ product.get_absolute_url }}"><img src="{{ product.primary_image_url }}" alt=""><span class="list-main"><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ product.category.name }}</small></span><span class="list-stock"><small>Existencia</small><b class="{% if product.is_low_stock %}warning-text{% endif %}">{{ product.current_stock }}</b></span><span class="list-price"><small>Precio</small><b>${{ product.price }}</b></span><i data-lucide="chevron-right"></i></a>{% endfor %}
+          {% for product in products %}<a href="{{ product.get_absolute_url }}"><img src="{{ product.primary_image_url }}" alt=""><span class="list-main"><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ product.category.name }}</small></span><span class="list-stock"><small>Existencia</small><b class="{% if product.is_low_stock %}warning-text{% endif %}">{{ product.current_stock|floatformat:"0" }}</b></span><span class="list-price"><small>Precio</small><b>${{ product.price }}</b></span><i data-lucide="chevron-right"></i></a>{% endfor %}
         </div>
       {% endif %}
     {% else %}

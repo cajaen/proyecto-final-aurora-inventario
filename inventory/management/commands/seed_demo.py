@@ -102,7 +102,7 @@ class Command(BaseCommand):
                     "name": name, "brand": brand, "presentation": presentation,
                     "category": categories[category_key],
                     "description": f"{name} para distribución mayorista, identificado por lote y presentación.",
-                    "cost": Decimal(cost), "price": Decimal(price), "minimum_stock": Decimal(minimum),
+                    "cost": Decimal(cost), "price": Decimal(price), "minimum_stock": int(minimum),
                     "shelf_life_type": shelf_life, "storage_condition": Product.StorageCondition.AMBIENT,
                     "min_dispatch_days": min_days, "is_active": True,
                 },
@@ -127,7 +127,7 @@ class Command(BaseCommand):
             for index, (sku, product) in enumerate(products.items(), start=1):
                 expiration = date.today() + timedelta(days=expiry_days[sku]) if sku in expiry_days else None
                 EntryLine.objects.create(
-                    entry=entry, product=product, quantity=Decimal(28 + index * 3), unit_cost=product.cost,
+                    entry=entry, product=product, quantity=28 + index * 3, unit_cost=product.cost,
                     lot_code=f"MX-{date.today():%y%m}-{index:03d}", production_date=date.today() - timedelta(days=20),
                     expiration_date=expiration,
                 )
@@ -139,8 +139,8 @@ class Command(BaseCommand):
                 reason=Exit.Reason.OTHER, document_date=date.today() - timedelta(days=1), created_by=operator,
                 notes="Despacho de demostración con selección FEFO.",
             )
-            for sku, quantity in (("ALI-001", "4"), ("ALI-002", "6"), ("LIM-001", "3")):
-                ExitLine.objects.create(exit=exit_document, product=products[sku], quantity=Decimal(quantity))
+            for sku, quantity in (("ALI-001", 4), ("ALI-002", 6), ("LIM-001", 3)):
+                ExitLine.objects.create(exit=exit_document, product=products[sku], quantity=quantity)
             confirm_exit(exit_document, operator)
 
         self.stdout.write(self.style.SUCCESS("Datos de Mercadex creados o actualizados."))

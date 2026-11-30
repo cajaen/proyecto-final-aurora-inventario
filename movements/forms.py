@@ -48,6 +48,7 @@ class AdjustmentForm(forms.ModelForm):
         self.fields["product"].empty_label = "Seleccione un producto"
         self.fields["location"].empty_label = "Seleccione una ubicación"
         self.fields["lot"].empty_label = "Sin lote específico"
+        self.fields["quantity_delta"].widget.attrs["step"] = 1
 
     def clean_quantity_delta(self):
         quantity = self.cleaned_data["quantity_delta"]
@@ -108,6 +109,7 @@ class EntryLineForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["product"].empty_label = "Seleccione un producto"
+        self.fields["quantity"].widget.attrs.update({"min": 1, "step": 1})
         choices = [(value, label) for value, label in self.fields["received_condition"].choices if value]
         self.fields["received_condition"].choices = [("", "Seleccione una condición"), *choices]
         if not self.instance.pk:
@@ -122,6 +124,7 @@ class ExitLineForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["product"].empty_label = "Seleccione un producto"
+        self.fields["quantity"].widget.attrs.update({"min": 1, "step": 1})
 
 
 EntryLineFormSet = inlineformset_factory(

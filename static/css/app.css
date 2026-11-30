@@ -122,9 +122,10 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
 .category-link { display: flex; align-items: center; gap: 9px; min-height: 40px; border-radius: 11px; padding: 7px 9px; font-size: 12px; color: #4d4d52; }
 .category-link:hover, .category-link.active { color: var(--blue-strong); background: var(--blue-selected); }
 .category-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.category-group { display: grid; gap: 1px; margin-bottom: 3px; }
 .category-parent { font-weight: 600; }
-.category-children { position: relative; display: grid; margin: 1px 0 5px 18px; padding-left: 10px; border-left: 1px solid #d8e0ea; }
-.category-child { min-height: 34px; padding: 5px 8px; font-size: 11px; }
+.category-children { display: grid; gap: 1px; margin: 0 0 5px 29px; padding: 2px 0 2px 8px; border-left: 1px solid #d8e0ea; }
+.category-child { min-height: 32px; padding: 5px 7px; font-size: 11px; }
 .category-child svg { width: 14px; height: 14px; color: #9298a1; }
 .category-child.active svg { color: var(--blue-strong); }
 .pane-empty { color: var(--muted); font-size: 12px; padding: 12px; }
@@ -336,7 +337,7 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
   .category-pane { border-right: 0; border-bottom: 1px solid var(--line); display: flex; gap: 5px; overflow-x: auto; }
   .pane-title { display: none; }
   .category-link { white-space: nowrap; }
-  .category-children { display: contents; }
+  .category-group, .category-children { display: contents; }
   .category-child { min-height: 40px; padding: 7px 9px; font-size: 12px; }
   .explorer-toolbar { align-items: stretch; flex-direction: column; }
   .search-box { min-width: 0; max-width: none; }

@@ -40,7 +40,7 @@ class EntryLine(models.Model):
 
     entry = models.ForeignKey(Entry, on_delete=models.CASCADE, related_name="lines")
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="entry_lines")
-    quantity = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     unit_cost = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
     lot_code = models.CharField("lote", max_length=80, blank=True)
     production_date = models.DateField("fecha de producción", null=True, blank=True)
@@ -89,7 +89,7 @@ class Exit(models.Model):
 class ExitLine(models.Model):
     exit = models.ForeignKey(Exit, on_delete=models.CASCADE, related_name="lines")
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="exit_lines")
-    quantity = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["exit", "product"], name="unique_exit_product")]
@@ -114,7 +114,7 @@ class Recipient(models.Model):
 class ExitAllocation(models.Model):
     line = models.ForeignKey(ExitLine, on_delete=models.CASCADE, related_name="allocations")
     lot = models.ForeignKey(Lot, on_delete=models.PROTECT, related_name="exit_allocations")
-    quantity = models.DecimalField("cantidad", max_digits=12, decimal_places=2)
+    quantity = models.PositiveIntegerField("cantidad", validators=[MinValueValidator(1)])
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["line", "lot"], name="unique_exit_line_lot")]
@@ -125,7 +125,7 @@ class Adjustment(models.Model):
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="adjustments")
     location = models.ForeignKey(StockLocation, on_delete=models.PROTECT, related_name="adjustments")
     lot = models.ForeignKey(Lot, null=True, blank=True, on_delete=models.PROTECT, related_name="adjustments")
-    quantity_delta = models.DecimalField("variación", max_digits=12, decimal_places=2)
+    quantity_delta = models.IntegerField("variación")
     reason = models.CharField("motivo", max_length=240)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_adjustments")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -147,7 +147,7 @@ class StockMovement(models.Model):
     location = models.ForeignKey(StockLocation, on_delete=models.PROTECT, related_name="movements")
     lot = models.ForeignKey(Lot, null=True, blank=True, on_delete=models.PROTECT, related_name="movements")
     kind = models.CharField("tipo", max_length=12, choices=Kind.choices)
-    quantity_delta = models.DecimalField("variación", max_digits=12, decimal_places=2)
+    quantity_delta = models.IntegerField("variación")
     reference = models.CharField("referencia", max_length=50)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="stock_movements")
     created_at = models.DateTimeField(auto_now_add=True)

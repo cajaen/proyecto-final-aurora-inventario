@@ -76,7 +76,7 @@ class Product(models.Model):
     unit = models.CharField("unidad", max_length=12, choices=Unit.choices, default=Unit.UNIT)
     cost = models.DecimalField("costo", max_digits=12, decimal_places=2, default=Decimal("0.00"))
     price = models.DecimalField("precio", max_digits=12, decimal_places=2, default=Decimal("0.00"))
-    minimum_stock = models.DecimalField("existencia mínima", max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    minimum_stock = models.PositiveIntegerField("existencia mínima", default=0)
     shelf_life_type = models.CharField(
         "control de vigencia", max_length=16, choices=ShelfLifeType.choices, default=ShelfLifeType.NONE
     )
@@ -107,8 +107,8 @@ class Product(models.Model):
     def current_stock(self):
         lot_rows = LotStock.objects.filter(lot__product=self)
         if lot_rows.exists():
-            return sum((row.quantity for row in lot_rows), Decimal("0.00"))
-        return sum((row.quantity for row in self.stock_levels.all()), Decimal("0.00"))
+            return sum((row.quantity for row in lot_rows), 0)
+        return sum((row.quantity for row in self.stock_levels.all()), 0)
 
     @property
     def is_low_stock(self):
@@ -154,7 +154,7 @@ class ProductImage(models.Model):
 class StockLevel(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="stock_levels")
     location = models.ForeignKey(StockLocation, on_delete=models.PROTECT, related_name="stock_levels")
-    quantity = models.DecimalField("cantidad", max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    quantity = models.PositiveIntegerField("cantidad", default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -218,7 +218,7 @@ class Lot(models.Model):
 
     @property
     def total_quantity(self):
-        return sum((row.quantity for row in self.stock_by_location.all()), Decimal("0.00"))
+        return sum((row.quantity for row in self.stock_by_location.all()), 0)
 
     def __str__(self):
         return f"{self.product.sku} · Lote {self.code}"
@@ -227,7 +227,7 @@ class Lot(models.Model):
 class LotStock(models.Model):
     lot = models.ForeignKey(Lot, on_delete=models.CASCADE, related_name="stock_by_location")
     location = models.ForeignKey(StockLocation, on_delete=models.PROTECT, related_name="lot_stocks")
-    quantity = models.DecimalField("cantidad", max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    quantity = models.PositiveIntegerField("cantidad", default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

@@ -1,6 +1,4 @@
 from datetime import date, timedelta
-from decimal import Decimal
-
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -66,14 +64,14 @@ def confirm_entry(entry: Entry, user) -> Entry:
             lot.full_clean()
             lot.save()
         lot_stock, _ = LotStock.objects.select_for_update().get_or_create(
-            lot=lot, location=entry.location, defaults={"quantity": Decimal("0.00")}
+            lot=lot, location=entry.location, defaults={"quantity": 0}
         )
         lot_stock.quantity += line.quantity
         lot_stock.save(update_fields=["quantity", "updated_at"])
         stock, _ = StockLevel.objects.select_for_update().get_or_create(
             product=line.product,
             location=entry.location,
-            defaults={"quantity": Decimal("0.00")},
+            defaults={"quantity": 0},
         )
         stock.quantity += line.quantity
         stock.save(update_fields=["quantity", "updated_at"])
@@ -193,12 +191,12 @@ def apply_adjustment(adjustment: Adjustment, user) -> Adjustment:
         )
         adjustment.lot = lot
     lot_stock, _ = LotStock.objects.select_for_update().get_or_create(
-        lot=lot, location=adjustment.location, defaults={"quantity": Decimal("0.00")}
+        lot=lot, location=adjustment.location, defaults={"quantity": 0}
     )
     stock, _ = StockLevel.objects.select_for_update().get_or_create(
         product=adjustment.product,
         location=adjustment.location,
-        defaults={"quantity": Decimal("0.00")},
+        defaults={"quantity": 0},
     )
     resulting_quantity = stock.quantity + adjustment.quantity_delta
     if resulting_quantity < 0:

@@ -44,6 +44,7 @@ class ProductForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].empty_label = "Seleccione una categoría"
+        self.fields["minimum_stock"].widget.attrs.update({"min": 0, "step": 1})
         for name in ("shelf_life_type", "storage_condition", "min_dispatch_days"):
             self.fields[name].required = False
 
