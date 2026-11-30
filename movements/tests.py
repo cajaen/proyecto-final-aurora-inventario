@@ -10,6 +10,7 @@ from accounts.models import UserProfile
 from inventory.models import Category, Lot, LotStock, Product, StockLevel, StockLocation
 from suppliers.models import Supplier
 
+from .forms import EntryForm, EntryLineForm, ExitForm
 from .models import DocumentStatus, Entry, EntryLine, Exit, ExitAllocation, ExitLine, Recipient, StockMovement
 from .services import confirm_entry, confirm_exit
 
@@ -136,6 +137,16 @@ class MovementViewTests(TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertContains(response, expected_text)
 
+    def test_entry_form_uses_spanish_document_labels(self):
+        response = self.client.get(reverse("movements:entry_create"))
+
+        self.assertContains(response, "Proveedor")
+        self.assertContains(response, "Ubicación")
+        self.assertContains(response, "Seleccione una condición")
+        self.assertNotContains(response, ">Supplier<")
+        self.assertNotContains(response, ">Location<")
+        self.assertNotContains(response, "Select an option")
+
     def test_failed_exit_remains_draft_without_changing_stock(self):
         StockLevel.objects.create(product=self.product, location=self.location, quantity=Decimal("2"))
         payload = {
@@ -187,3 +198,15 @@ class MovementViewTests(TestCase):
         self.client.force_login(auditor)
         response = self.client.get(reverse("movements:adjustment_create"))
         self.assertEqual(response.status_code, 403)
+
+
+class MovementFormLabelTests(TestCase):
+    def test_document_fields_are_presented_in_spanish(self):
+        entry_form = EntryForm()
+        exit_form = ExitForm()
+        line_form = EntryLineForm()
+
+        self.assertEqual(entry_form.fields["supplier"].label, "Proveedor")
+        self.assertEqual(entry_form.fields["location"].label, "Ubicación")
+        self.assertEqual(exit_form.fields["location"].label, "Ubicación")
+        self.assertEqual(line_form.fields["received_condition"].choices[0], ("", "Seleccione una condición"))

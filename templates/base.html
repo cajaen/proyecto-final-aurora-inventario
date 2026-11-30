@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261129-2">
   <script src="https://unpkg.com/lucide@latest" defer></script>
-  <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}?v=20261129-2" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -25,7 +25,7 @@
         </a>
         <nav class="nav-list" aria-label="Navegación principal">
           <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i data-lucide="layout-dashboard"></i><span>Resumen</span></a>
-          <a href="{% url 'inventory:product_list' %}" class="{% if request.resolver_match.app_name == 'inventory' %}active{% endif %}"><i data-lucide="package-search"></i><span>Catálogo</span></a>
+          <a href="{% url 'inventory:product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' or request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_update' or request.resolver_match.url_name == 'category_manage' %}active{% endif %}"><i data-lucide="package-search"></i><span>Catálogo</span></a>
           <a href="{% url 'inventory:lot_list' %}" class="{% if request.resolver_match.url_name == 'lot_list' or request.resolver_match.url_name == 'lot_detail' %}active{% endif %}"><i data-lucide="calendar-clock"></i><span>Lotes y vigencia</span></a>
           <a href="{% url 'suppliers:supplier_list' %}" class="{% if request.resolver_match.app_name == 'suppliers' %}active{% endif %}"><i data-lucide="truck"></i><span>Proveedores</span></a>
           <a href="{% url 'movements:movement_list' %}" class="{% if request.resolver_match.url_name == 'movement_list' or request.resolver_match.url_name == 'entry_create' or request.resolver_match.url_name == 'entry_detail' or request.resolver_match.url_name == 'exit_create' or request.resolver_match.url_name == 'exit_detail' or request.resolver_match.url_name == 'adjustment_create' %}active{% endif %}"><i data-lucide="arrow-left-right"></i><span>Recepciones y salidas</span></a>

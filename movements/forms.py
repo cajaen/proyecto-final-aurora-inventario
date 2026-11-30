@@ -12,6 +12,7 @@ class EntryForm(forms.ModelForm):
     class Meta:
         model = Entry
         fields = ("reference", "supplier", "location", "invoice_number", "document_date", "notes")
+        labels = {"supplier": "Proveedor", "location": "Ubicación"}
         widgets = {"document_date": DateInput(), "notes": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
@@ -24,6 +25,7 @@ class ExitForm(forms.ModelForm):
     class Meta:
         model = Exit
         fields = ("reference", "location", "recipient", "destination", "reason", "document_date", "notes")
+        labels = {"location": "Ubicación"}
         widgets = {"document_date": DateInput(), "notes": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
@@ -38,6 +40,7 @@ class AdjustmentForm(forms.ModelForm):
     class Meta:
         model = Adjustment
         fields = ("reference", "product", "location", "lot", "quantity_delta", "reason")
+        labels = {"product": "Producto", "location": "Ubicación", "lot": "Lote"}
         widgets = {"reason": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
@@ -105,6 +108,8 @@ class EntryLineForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["product"].empty_label = "Seleccione un producto"
+        choices = [(value, label) for value, label in self.fields["received_condition"].choices if value]
+        self.fields["received_condition"].choices = [("", "Seleccione una condición"), *choices]
         if not self.instance.pk:
             self.initial["received_condition"] = ""
 

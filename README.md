@@ -32,10 +32,10 @@ python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python manage.py migrate
 .\.venv\Scripts\python manage.py seed_demo
-.\.venv\Scripts\python manage.py runserver
+.\.venv\Scripts\python manage.py runserver 127.0.0.1:8001 --nothreading
 ```
 
-Abrir `http://127.0.0.1:8000/`.
+Abrir `http://127.0.0.1:8001/`.
 
 ### Usuarios de demostración
 

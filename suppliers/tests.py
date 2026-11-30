@@ -4,7 +4,16 @@ from django.urls import reverse
 
 from accounts.models import UserProfile
 
+from .forms import SupplierProductForm
 from .models import Supplier
+
+
+class SupplierFormTests(TestCase):
+    def test_product_field_is_presented_in_spanish(self):
+        form = SupplierProductForm()
+
+        self.assertEqual(form.fields["product"].label, "Producto")
+        self.assertEqual(form.fields["product"].empty_label, "Seleccione un producto")
 
 
 class SupplierViewTests(TestCase):
@@ -33,3 +42,10 @@ class SupplierViewTests(TestCase):
         )
         supplier = Supplier.objects.get(tax_id="SUP-TEST-001")
         self.assertRedirects(response, reverse("suppliers:supplier_detail", args=[supplier.pk]))
+
+    def test_supplier_form_uses_spanish_product_label(self):
+        response = self.client.get(reverse("suppliers:supplier_create"))
+
+        self.assertContains(response, "Producto")
+        self.assertNotContains(response, ">Product<")
+        self.assertNotContains(response, ">Eliminar<")

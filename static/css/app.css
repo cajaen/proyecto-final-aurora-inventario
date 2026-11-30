@@ -255,6 +255,7 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
 
 .form-card { overflow: hidden; }
 .form-section { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; padding: 26px; }
+.form-section > div, .form-grid, .form-grid label, .supplier-product-editor { min-width: 0; }
 .form-section h2 { margin: 0 0 5px; font-size: 16px; }
 .form-section p { color: var(--muted); margin: 0; font-size: 11px; line-height: 1.5; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
@@ -319,6 +320,8 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
   .topbar { top: 8px; }
   .mobile-only { display: inline-grid; }
   .breadcrumbs { margin-right: auto; margin-left: 6px; }
+  .breadcrumbs > a, .breadcrumbs > span, .breadcrumbs > svg { display: none; }
+  .breadcrumbs strong { max-width: min(42vw, 170px); }
   .primary-button.compact { width: 38px; overflow: hidden; padding: 0; font-size: 0; }
   .content { padding: 24px 4px 30px; }
   .metric-grid, .metric-grid.reports, .dashboard-grid { grid-template-columns: 1fr; }

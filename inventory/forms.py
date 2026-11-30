@@ -7,7 +7,12 @@ class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
         fields = ("name", "parent", "description", "is_active")
+        labels = {"parent": "Categoría superior"}
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["parent"].empty_label = "Sin categoría superior"
 
 
 class ProductForm(forms.ModelForm):
@@ -33,10 +38,12 @@ class ProductForm(forms.ModelForm):
             "min_dispatch_days",
             "is_active",
         )
+        labels = {"category": "Categoría"}
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["category"].empty_label = "Seleccione una categoría"
         for name in ("shelf_life_type", "storage_condition", "min_dispatch_days"):
             self.fields[name].required = False
 

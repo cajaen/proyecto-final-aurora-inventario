@@ -6,6 +6,7 @@ from django.urls import reverse
 
 from accounts.models import UserProfile
 
+from .forms import CategoryForm, ProductForm
 from .models import Category, Lot, Product, ProductImage, StockLevel, StockLocation
 
 
@@ -35,6 +36,17 @@ class ProductModelTests(TestCase):
         self.assertEqual(self.product.current_stock, Decimal("10"))
 
 
+class InventoryFormTests(TestCase):
+    def test_catalog_fields_are_presented_in_spanish(self):
+        category_form = CategoryForm()
+        product_form = ProductForm()
+
+        self.assertEqual(category_form.fields["parent"].label, "Categoría superior")
+        self.assertEqual(category_form.fields["parent"].empty_label, "Sin categoría superior")
+        self.assertEqual(product_form.fields["category"].label, "Categoría")
+        self.assertEqual(product_form.fields["category"].empty_label, "Seleccione una categoría")
+
+
 class ProductViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("viewer", password="test-pass-123")
@@ -59,6 +71,18 @@ class ProductViewTests(TestCase):
         response = self.client.get(reverse("inventory:product_list"), {"q": "Mouse"})
         self.assertContains(response, "Mouse de prueba")
         self.assertNotContains(response, "Cuaderno")
+
+    def test_product_form_renders_catalog_labels_in_spanish(self):
+        manager = User.objects.create_user("form-manager", password="test-pass-123")
+        UserProfile.objects.create(user=manager, role=UserProfile.Role.MANAGER)
+        self.client.force_login(manager)
+
+        response = self.client.get(reverse("inventory:product_create"))
+
+        self.assertContains(response, "Categoría")
+        self.assertContains(response, "Seleccione una categoría")
+        self.assertNotContains(response, ">Category<")
+        self.assertNotContains(response, "Select an option")
 
     def test_manager_can_update_and_archive_product(self):
         manager = User.objects.create_user("manager", password="test-pass-123")

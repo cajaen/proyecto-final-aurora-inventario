@@ -15,6 +15,7 @@ class SupplierProductForm(forms.ModelForm):
     class Meta:
         model = SupplierProduct
         fields = ("product", "supplier_sku", "last_cost", "lead_time_days", "is_preferred")
+        labels = {"product": "Producto"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
