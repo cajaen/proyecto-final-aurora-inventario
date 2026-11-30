@@ -121,8 +121,12 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
 .pane-title { height: 40px; padding: 0 9px; display: flex; align-items: center; justify-content: space-between; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 10px; font-weight: 700; }
 .category-link { display: flex; align-items: center; gap: 9px; min-height: 40px; border-radius: 11px; padding: 7px 9px; font-size: 12px; color: #4d4d52; }
 .category-link:hover, .category-link.active { color: var(--blue-strong); background: var(--blue-selected); }
-.category-link span { display: grid; }
-.category-link small { color: var(--muted); font-size: 8px; }
+.category-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.category-parent { font-weight: 600; }
+.category-children { position: relative; display: grid; margin: 1px 0 5px 18px; padding-left: 10px; border-left: 1px solid #d8e0ea; }
+.category-child { min-height: 34px; padding: 5px 8px; font-size: 11px; }
+.category-child svg { width: 14px; height: 14px; color: #9298a1; }
+.category-child.active svg { color: var(--blue-strong); }
 .pane-empty { color: var(--muted); font-size: 12px; padding: 12px; }
 .explorer-content { padding: 14px; min-width: 0; }
 .explorer-toolbar { min-height: 54px; border-radius: 16px; padding: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; box-shadow: var(--shadow-soft); }
@@ -332,7 +336,8 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
   .category-pane { border-right: 0; border-bottom: 1px solid var(--line); display: flex; gap: 5px; overflow-x: auto; }
   .pane-title { display: none; }
   .category-link { white-space: nowrap; }
-  .category-link small { display: none; }
+  .category-children { display: contents; }
+  .category-child { min-height: 40px; padding: 7px 9px; font-size: 12px; }
   .explorer-toolbar { align-items: stretch; flex-direction: column; }
   .search-box { min-width: 0; max-width: none; }
   .toolbar-actions { justify-content: space-between; }

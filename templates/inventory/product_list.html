@@ -8,10 +8,13 @@
   <aside class="category-pane">
     <div class="pane-title"><span>Categorías</span><i data-lucide="folder-tree"></i></div>
     <a class="category-link {% if not selected_category %}active{% endif %}" href="?view={{ view_mode }}&order={{ ordering }}"><i data-lucide="archive"></i><span>Todos los productos</span></a>
-    {% for category in categories %}
-      <a class="category-link {% if selected_category.pk == category.pk %}active{% endif %}" href="?category={{ category.slug }}&view={{ view_mode }}&order={{ ordering }}">
-        <i data-lucide="{% if category.parent %}folder{% else %}folder-open{% endif %}"></i><span>{% if category.parent %}<small>{{ category.parent.name }}</small>{% endif %}{{ category.name }}</span>
+    {% for category in category_roots %}
+      <a class="category-link category-parent {% if selected_category.pk == category.pk %}active{% endif %}" href="?category={{ category.slug }}&view={{ view_mode }}&order={{ ordering }}">
+        <i data-lucide="{% if category.children.all %}folder-tree{% else %}folder{% endif %}"></i><span>{{ category.name }}</span>
       </a>
+      {% if category.children.all %}<div class="category-children" aria-label="Subcategorías de {{ category.name }}">
+        {% for child in category.children.all %}<a class="category-link category-child {% if selected_category.pk == child.pk %}active{% endif %}" href="?category={{ child.slug }}&view={{ view_mode }}&order={{ ordering }}"><i data-lucide="corner-down-right"></i><span>{{ child.name }}</span></a>{% endfor %}
+      </div>{% endif %}
     {% empty %}<p class="pane-empty">No hay categorías.</p>{% endfor %}
   </aside>
 

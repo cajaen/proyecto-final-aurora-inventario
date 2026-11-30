@@ -20,6 +20,16 @@ PRODUCTS = (
     ("LIM-001", "Detergente multiuso", "BrilloMax", "Caja de 8 x 1 L", "limpieza", Product.ShelfLifeType.NONE, "16.20", "24.90", "10", 0),
     ("LIM-002", "Desinfectante concentrado", "Sanix", "Caja de 6 x 2 L", "limpieza", Product.ShelfLifeType.EXPIRATION, "21.00", "31.50", "8", 30),
     ("EMP-001", "Bolsas biodegradables", "EcoPack", "Paquete de 100 unidades", "empaque", Product.ShelfLifeType.NONE, "5.40", "8.75", "25", 0),
+    ("MOB-001", "Silla de oficina lumbar", "ErgoForma", "Unidad", "mobiliario", Product.ShelfLifeType.NONE, "128.52", "189.00", "5", 0),
+    ("MOB-002", "Lámpara LED de escritorio", "LumenDesk", "Unidad", "mobiliario", Product.ShelfLifeType.NONE, "23.73", "34.90", "6", 0),
+    ("OFI-001", "Cuaderno ejecutivo A5", "PuntoOffice", "Paquete de 6", "papeleria", Product.ShelfLifeType.NONE, "5.95", "8.75", "20", 0),
+    ("OFI-002", "Set de marcadores pastel", "PuntoOffice", "Estuche de 12", "papeleria", Product.ShelfLifeType.NONE, "8.43", "12.40", "15", 0),
+    ("RED-001", "Cable de red Cat 6 de 3 m", "NexoRed", "Unidad", "redes", Product.ShelfLifeType.NONE, "6.29", "9.25", "25", 0),
+    ("RED-002", "Router Wi-Fi para oficina", "NexoRed", "Unidad", "redes", Product.ShelfLifeType.NONE, "88.39", "129.99", "5", 0),
+    ("TEC-001", "Base ergonómica para portátil", "NovaTech", "Unidad", "accesorios", Product.ShelfLifeType.NONE, "27.13", "39.90", "8", 0),
+    ("TEC-002", "Teclado inalámbrico compacto", "NovaTech", "Unidad", "perifericos", Product.ShelfLifeType.NONE, "37.06", "54.50", "10", 0),
+    ("TEC-003", "Mouse silencioso recargable", "NovaTech", "Unidad", "perifericos", Product.ShelfLifeType.NONE, "19.69", "28.95", "12", 0),
+    ("TEC-004", "Hub USB-C de siete puertos", "NovaTech", "Unidad", "accesorios", Product.ShelfLifeType.NONE, "31.96", "47.00", "8", 0),
 )
 
 
@@ -46,17 +56,33 @@ class Command(BaseCommand):
             user=operator, defaults={"role": UserProfile.Role.MANAGER, "job_title": "Encargado de inventario"}
         )
 
-        category_data = {
+        root_category_data = {
             "alimentos": ("Alimentos secos", "Productos alimenticios de rotación controlada."),
             "bebidas": ("Bebidas", "Bebidas empacadas para distribución."),
             "higiene": ("Higiene personal", "Artículos de cuidado e higiene."),
             "limpieza": ("Limpieza", "Productos de limpieza y desinfección."),
             "empaque": ("Empaque", "Materiales auxiliares de distribución."),
+            "tecnologia": ("Tecnología", "Equipos, redes y accesorios tecnológicos."),
+            "oficina": ("Oficina", "Mobiliario y suministros para espacios de trabajo."),
         }
         categories = {
             key: Category.objects.get_or_create(name=name, defaults={"description": description})[0]
-            for key, (name, description) in category_data.items()
+            for key, (name, description) in root_category_data.items()
         }
+        child_category_data = {
+            "accesorios": ("Accesorios", "Complementos para equipos portátiles.", "tecnologia"),
+            "perifericos": ("Periféricos", "Dispositivos de entrada para estaciones de trabajo.", "tecnologia"),
+            "redes": ("Redes", "Conectividad y comunicación para oficinas.", "tecnologia"),
+            "mobiliario": ("Mobiliario", "Muebles y luminarias de oficina.", "oficina"),
+            "papeleria": ("Papelería", "Cuadernos y materiales de escritura.", "oficina"),
+        }
+        for key, (name, description, parent_key) in child_category_data.items():
+            category, _ = Category.objects.get_or_create(
+                name=name,
+                parent=categories[parent_key],
+                defaults={"description": description},
+            )
+            categories[key] = category
         location, _ = StockLocation.objects.get_or_create(
             code="BOD-01", defaults={"name": "Bodega principal", "description": "Centro de distribución Mercadex"}
         )
@@ -84,7 +110,7 @@ class Command(BaseCommand):
             products[sku] = product
             ProductImage.objects.update_or_create(
                 product=product, sort_order=0,
-                defaults={"external_url": f"https://placehold.co/900x900/EEF7FF/0071E3?text={name.replace(' ', '+')}", "alt_text": name, "is_primary": True},
+                defaults={"external_url": f"/static/img/products/{sku.lower()}.png", "alt_text": name, "is_primary": True},
             )
             SupplierProduct.objects.update_or_create(
                 supplier=supplier, product=product,

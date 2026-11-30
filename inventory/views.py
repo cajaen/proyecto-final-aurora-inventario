@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from datetime import date, timedelta
 
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -56,13 +56,18 @@ def product_list(request):
     selected_category = None
     if category_slug:
         selected_category = get_object_or_404(Category, slug=category_slug)
-        products = products.filter(category=selected_category)
+        category_ids = [selected_category.pk]
+        if selected_category.parent_id is None:
+            category_ids.extend(selected_category.children.filter(is_active=True).values_list("pk", flat=True))
+        products = products.filter(category_id__in=category_ids)
     ordering = request.GET.get("order", "name")
     allowed_ordering = {"name", "-name", "sku", "-updated_at", "price", "-price"}
     products = products.order_by(ordering if ordering in allowed_ordering else "name")
     context = {
         "products": products,
-        "categories": Category.objects.filter(is_active=True).select_related("parent"),
+        "category_roots": Category.objects.filter(is_active=True, parent__isnull=True).prefetch_related(
+            Prefetch("children", queryset=Category.objects.filter(is_active=True).order_by("name"))
+        ),
         "query": query,
         "selected_category": selected_category,
         "view_mode": view_mode,

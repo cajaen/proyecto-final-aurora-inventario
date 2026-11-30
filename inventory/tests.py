@@ -72,6 +72,25 @@ class ProductViewTests(TestCase):
         self.assertContains(response, "Mouse de prueba")
         self.assertNotContains(response, "Cuaderno")
 
+    def test_parent_category_includes_products_from_its_subcategories(self):
+        child = Category.objects.create(name="Periféricos", parent=self.category)
+        Product.objects.create(sku="CHILD-001", name="Teclado hijo", category=child)
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("inventory:product_list"), {"category": self.category.slug})
+
+        self.assertContains(response, "Mouse de prueba")
+        self.assertContains(response, "Teclado hijo")
+
+    def test_catalog_renders_subcategories_as_a_nested_tree(self):
+        Category.objects.create(name="Accesorios", parent=self.category)
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("inventory:product_list"))
+
+        self.assertContains(response, 'class="category-children"')
+        self.assertContains(response, 'class="category-link category-child')
+
     def test_product_form_renders_catalog_labels_in_spanish(self):
         manager = User.objects.create_user("form-manager", password="test-pass-123")
         UserProfile.objects.create(user=manager, role=UserProfile.Role.MANAGER)
