@@ -3,8 +3,19 @@
 {% block breadcrumbs %}<a href="{% url 'dashboard' %}">Inventario</a><i data-lucide="chevron-right"></i><a href="{% url 'movements:recipient_list' %}">Destinatarios</a><i data-lucide="chevron-right"></i><strong>{{ recipient.name }}</strong>{% endblock %}
 {% block content %}
 <section class="page-heading"><div><span class="eyebrow">Destinatario</span><h1>{{ recipient.name }}</h1><p>{{ recipient.identification|default:'Sin identificación' }}</p></div>{% if can_manage_inventory %}<a class="secondary-button" href="{% url 'movements:recipient_update' recipient.pk %}"><i data-lucide="pencil"></i>Editar destinatario</a>{% endif %}</section>
-<section class="dashboard-grid">
-  <article class="surface-card section-card"><header class="card-header"><div><h2>Información de entrega</h2><p>Datos utilizados al preparar despachos</p></div></header><dl class="detail-list"><div><dt>Contacto</dt><dd>{{ recipient.contact|default:'—' }}</dd></div><div><dt>Dirección</dt><dd>{{ recipient.address|default:'—' }}</dd></div><div><dt>Estado</dt><dd>{% if recipient.is_active %}Activo{% else %}Inactivo{% endif %}</dd></div></dl></article>
+<section class="delivery-grid">
+  <article class="surface-card section-card delivery-details"><header class="card-header"><div><h2>Información de entrega</h2><p>Datos utilizados al preparar despachos</p></div></header><dl class="detail-list"><div><dt>Contacto</dt><dd>{{ recipient.contact|default:'—' }}</dd></div><div><dt>Dirección</dt><dd>{{ recipient.address|default:'—' }}</dd></div><div><dt>Estado</dt><dd>{% if recipient.is_active %}Activo{% else %}Inactivo{% endif %}</dd></div></dl></article>
+  <article class="surface-card map-card">
+    <header class="card-header"><div><h2>Ubicación de entrega</h2><p>Referencia visual de la dirección registrada</p></div><i data-lucide="map-pinned"></i></header>
+    {% if recipient.address %}
+      <iframe class="delivery-map" title="Mapa de {{ recipient.name }}" src="https://maps.google.com/maps?q={{ recipient.address|urlencode }}&amp;z=14&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <footer class="map-footer"><span><i data-lucide="map-pin"></i>{{ recipient.address }}</span><a class="secondary-button" href="https://www.google.com/maps/search/?api=1&amp;query={{ recipient.address|urlencode }}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>Abrir en Google Maps</a></footer>
+    {% else %}
+      <div class="map-empty"><i data-lucide="map-pin-off"></i><strong>Dirección no disponible</strong><p>Agregue una dirección al destinatario para mostrar su referencia en el mapa.</p></div>
+    {% endif %}
+  </article>
+</section>
+<section class="dashboard-grid single-column">
   <article class="surface-card section-card"><header class="card-header"><div><h2>Historial de despachos</h2><p>Salidas asociadas al destinatario</p></div>{% if can_operate_inventory %}<a href="{% url 'movements:exit_create' %}">Nueva salida</a>{% endif %}</header><div class="document-list">{% for dispatch in recipient.exits.all %}<a href="{% url 'movements:exit_detail' dispatch.pk %}"><span class="activity-icon exit"><i data-lucide="package-check"></i></span><span><strong>{{ dispatch.reference }}</strong><small>{{ dispatch.document_date|date:'d/m/Y' }} · {{ dispatch.get_reason_display }} · {{ dispatch.lines.count }} productos</small></span><span class="document-status {{ dispatch.status }}">{{ dispatch.get_status_display }}</span></a>{% empty %}<p class="pane-empty">No hay despachos registrados para este destinatario.</p>{% endfor %}</div></article>
 </section>
 {% endblock %}

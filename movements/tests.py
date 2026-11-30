@@ -181,6 +181,19 @@ class MovementViewTests(TestCase):
         self.assertRedirects(response, reverse("movements:recipient_detail", args=[recipient.pk]))
         self.assertEqual(self.client.get(reverse("movements:recipient_detail", args=[recipient.pk])).status_code, 200)
 
+    def test_recipient_detail_shows_delivery_map_for_registered_address(self):
+        recipient = Recipient.objects.create(
+            name="Sucursal Vía España",
+            contact="Bodega de sucursal",
+            address="Vía España, Ciudad de Panamá",
+        )
+
+        response = self.client.get(reverse("movements:recipient_detail", args=[recipient.pk]))
+
+        self.assertContains(response, "Ubicación de entrega")
+        self.assertContains(response, "maps.google.com/maps")
+        self.assertContains(response, "Abrir en Google Maps")
+
     def test_entry_and_exit_detail_pages_are_available(self):
         entry = Entry.objects.create(
             reference="ENT-DETAIL", supplier=self.supplier, location=self.location,
