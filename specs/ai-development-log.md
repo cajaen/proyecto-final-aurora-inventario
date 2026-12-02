@@ -63,7 +63,7 @@ Este registro resume la evolución comprobable de Mercadex durante el 29 de novi
 
 - **Contexto:** la ficha de entrega disponía de dirección textual, pero carecía de una referencia visual.
 - **Cambios:** mapa integrado en la ficha del destinatario, enlace para abrir la dirección en Google Maps, estado vacío y diseño adaptable.
-- **Evidencia:** issue `#12`, rama `feat/hu-13-mapa-destinatarios` y commits `3de69b7` y `d2903a1`.
+- **Evidencia:** issue `#12`, rama `feat/hu-13-mapa-destinatarios`, pull request `#13` y commits `3de69b7` y `d2903a1`.
 - **Validación:** 14 pruebas del módulo de movimientos aprobadas y diagnóstico de Django sin incidencias.
 
 ## Resultado acumulado
