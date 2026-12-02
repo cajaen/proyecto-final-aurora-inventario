@@ -25,6 +25,7 @@
 - Los borradores pueden confirmarse o anularse desde su detalle.
 - Un ajuste requiere referencia, variación distinta de cero, motivo y responsable.
 - Los destinatarios pueden crearse, editarse y desactivarse desde la interfaz.
+- La ficha del destinatario muestra una referencia cartográfica cuando existe una dirección y permite abrirla en Google Maps.
 
 ## Reportes y calidad
 

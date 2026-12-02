@@ -14,6 +14,7 @@ Sistema web para una empresa distribuidora que necesita conocer sus existencias 
 - Cuarentena, bloqueo y retiro de lotes para impedir su despacho.
 - Trazabilidad por lote, producto, ubicación, destinatario y responsable.
 - Gestión de clientes, sucursales y otros destinatarios de mercancía.
+- Referencia geográfica de la dirección de entrega mediante un mapa integrado.
 - Detalle de cada recepción y despacho, con confirmación o anulación de borradores.
 - Identificación de los lotes y cantidades asignados a cada línea de salida.
 - Salidas y ajustes con registro inmutable de movimientos.
@@ -71,6 +72,8 @@ docs/         backlog e historial de decisiones
 ```
 
 Las especificaciones incluyen resultado esperado, arquitectura, reglas de negocio, modelo de datos, contratos de aplicación, seguridad, experiencia visual, pruebas, criterios de aceptación y bitácora de desarrollo asistido.
+
+La definición del problema y outcome se encuentra en [`specs/outcome.md`](specs/outcome.md). Las integraciones, herramientas y el diagrama de arquitectura editable se documentan en [`specs/integrations-tools.md`](specs/integrations-tools.md).
 
 ## Interfaz e imágenes
 

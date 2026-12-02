@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 2.2.0 · 29 de noviembre de 2026
+
+- Imágenes locales uniformes para el catálogo demostrativo.
+- Categorías principales y subcategorías representadas como carpetas independientes.
+- Cantidades enteras en existencias, lotes, entradas, salidas y ajustes.
+- Inicio local protegido contra procesos duplicados y versiones anteriores en memoria.
+- Mapa de referencia para la dirección de cada destinatario.
+- Bitácora académica reconciliada con commits, issues, ramas y validaciones reales.
+
 ## 2.1.0 · 29 de noviembre de 2026
 
 - Gestión visual de disponibilidad, cuarentena, bloqueo y retiro de lotes.
