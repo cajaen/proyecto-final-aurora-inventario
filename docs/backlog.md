@@ -14,6 +14,7 @@
 - **HU-10:** aplicar ajustes trazables sin permitir existencias negativas.
 - **HU-11:** consultar indicadores y exportar reportes CSV/PDF.
 - **HU-12:** ejecutar el sistema localmente o desplegarlo con Docker y PostgreSQL.
+- **HU-13:** visualizar la ubicación de entrega de un destinatario y abrirla en Google Maps.
 
 ## Mejoras futuras fuera del alcance
 
