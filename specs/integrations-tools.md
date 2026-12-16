@@ -1,5 +1,11 @@
 # Integraciones y herramientas
 
+## IA en el desarrollo
+
+El responsable del proyecto utilizó Codex y Sonnet para coordinar el trabajo local y registró «Sol 5.6» como nombre del modelo en Codex. La [distribución de funciones](multi-agent-workflow.md) se reconstruyó a partir de Git. El entorno local describe dónde se editaron y probaron los archivos. No se verificó que la inferencia se ejecutara sin conexión.
+
+Los documentos Markdown definen el resultado esperado, las reglas y la aceptación. La [skill de revisión](../skills/revisar-mercadex/SKILL.md) reúne las comprobaciones de entrega. Mercadex no invoca un modelo generativo para tomar decisiones de inventario. No hay una integración de IA dentro del producto que requiera MCP y tampoco se conserva evidencia de un servidor MCP usado durante el desarrollo.
+
 ## Elementos conocidos del problema
 
 La solución requiere una aplicación web autenticada, una fuente persistente de datos, reglas transaccionales, manejo de imágenes, reportes descargables, referencia geográfica de destinatarios y un proceso reproducible de validación y despliegue.
