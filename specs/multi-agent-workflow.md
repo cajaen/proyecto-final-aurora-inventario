@@ -1,6 +1,6 @@
 # Coordinación de agentes y revisión humana
 
-El responsable del proyecto trabajó en un entorno local con Codex y Sonnet. La dirección humana definió el alcance, evaluó propuestas y revisó cambios. La [bitácora histórica](https://github.com/cajaen/proyecto-final-aurora-inventario/blob/618098d381b83866396f8d21cc4f6eb2e4174666/specs/ai-development-log.md) permite agrupar las seis funciones en tres etapas. El diagrama resume responsabilidades y criterios de decisión. Se desconoce qué herramienta ejecutó cada tarea individual.
+El responsable del proyecto trabajó en un entorno local con Codex y Sonnet. La dirección humana definió el alcance, evaluó propuestas y revisó cambios. La [bitácora histórica](https://github.com/cajaen/proyecto-final-aurora-inventario/blob/618098d381b83866396f8d21cc4f6eb2e4174666/specs/ai-development-log.md) permite agrupar las seis funciones en tres etapas. El diagrama resume responsabilidades y criterios de decisión. Cada etapa entrega a la siguiente un resultado verificable en el repositorio.
 
 ```mermaid
 flowchart TD

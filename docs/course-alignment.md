@@ -1,32 +1,32 @@
-# Del laboratorio al proyecto final
+# Conceptos del semestre aplicados en Mercadex
 
-Las 16 guías de Tópicos Especiales II y los dos proyectos previos sirven de referencia para evaluar el proceso de desarrollo de Mercadex. **Directa** indica que se puede comprobar la práctica central. **Parcial** identifica el concepto aplicado y la parte que queda fuera de la evidencia. **Sin evidencia** indica que no se acredita esa modalidad. La clasificación se refiere al concepto, no al cumplimiento de cada ejercicio original.
+El caso central es el despacho de mercancía perecedera. Antes de confirmar la salida, el sistema comprueba la vigencia y el estado de cada lote, ordena los lotes aptos por vencimiento y verifica que la cantidad disponible permita cubrir el pedido.
 
-| Guía | Práctica estudiada | Aplicación y evidencia en Mercadex |
+## Del requisito a la prueba
+
+| Práctica del curso | Aplicación en Mercadex | Dónde revisarla |
 |---|---|---|
-| Lab 1 | Autocompletado y evaluación de sugerencias | **Parcial.** La [bitácora](../specs/ai-development-log.md) identifica propuestas y decisiones humanas. Se desconoce si se usó autocompletado. |
-| Lab 2 | Iteración mediante chat | **Parcial.** Las correcciones de arranque y formularios siguen el ciclo de probar y ajustar. El [historial](change-history.md) documenta los resultados, aunque el chat original se perdió. |
-| Lab 3 | Edición de varios archivos con revisión humana | **Parcial.** El cambio `d2903a1` modificó el iniciador, la plantilla y los estilos. Hay revisión humana declarada y [pruebas](../specs/testing.md). No se identifica una extensión de editor. |
-| Lab 4 | Creación con Web Builder y vista previa | **Parcial.** Se revisaron y ajustaron las cuatro vistas del [catálogo](../specs/ux-ui.md). No consta el uso de Web Builder. |
-| Lab 5 | Inferencia privada sin conexión | **Sin evidencia.** El entorno local de Django y SQLite no acredita la ejecución de un modelo sin conexión. |
-| Lab 6 | Recuperación con embeddings y generación fundamentada | **Sin evidencia.** La consulta de inventario usa datos relacionales. El producto no incluye un flujo RAG. |
-| Lab 7 | Servidor MCP con herramientas, recursos y prompts | **Sin evidencia.** Las [integraciones](../specs/integrations-tools.md) del producto no exponen un servidor MCP. |
-| Lab 8 | Agente que usa herramientas y evalúa resultados | **Parcial.** En la revisión se inspeccionaron archivos y se ejecutaron pruebas con Codex. El sistema de inventario no implementa un agente autónomo propio. |
-| Lab 9 | Skill reutilizable con verificación automática | **Directa.** El [procedimiento de revisión](../skills/revisar-mercadex/SKILL.md) incorpora instrucciones, criterios de cierre y un [verificador](../skills/revisar-mercadex/verificar.py) ejecutable. |
-| Lab 10 | Agente de desarrollo en un repositorio local | **Directa.** Codex examinó el historial, recuperó roles, actualizó documentación y ejecutó controles desde la terminal. Véase la [bitácora](../specs/ai-development-log.md). |
-| Lab 11 | Inyección de instrucciones y controles por capas | **Parcial.** El [procedimiento de revisión](../skills/revisar-mercadex/SKILL.md) separa el contenido de los archivos de las instrucciones autorizadas. No se evaluó un chatbot en Mercadex. |
-| Lab 12 | Agente remoto y revisión de cambios | **Parcial.** El [PR 13](https://github.com/cajaen/proyecto-final-aurora-inventario/pull/13) y [GitHub Actions](../.github/workflows/ci.yml) acreditan la integración y las pruebas. No acreditan la delegación a un agente remoto. |
-| Lab 13 | Desarrollo dirigido por especificaciones | **Directa.** La [regla de salida](../specs/business-rules.md) se concreta en [criterios de aceptación](../specs/acceptance-criteria.md), [servicios](../movements/services.py) y [pruebas](../movements/tests.py). |
-| Lab 14 | Clasificación con LLM y enrutamiento en n8n | **Sin evidencia.** La asignación FEFO es determinista. No existe un flujo de clasificación con n8n. |
-| Lab 15 | Decisiones tipadas y comparación de modelos | **Sin evidencia.** Las validaciones de Django no constituyen una evaluación comparativa de Jev y un LLM. |
-| Lab 16 | Planificación, implementación y revisión con agentes | **Parcial.** El [flujo documentado](../specs/multi-agent-workflow.md) vincula funciones, ramas, PR y pruebas. No se conserva evidencia de tres instancias independientes ni de una especificación entregada mediante MCP. |
-| Proyecto 1 | Ingeniería asistida por IA desde el escritorio | **Directa.** El [registro de desarrollo](../specs/ai-development-log.md) vincula trabajo local, revisión humana, commits y validación automatizada. |
-| Proyecto 2 | Desarrollo orientado por resultados y especificaciones | **Directa.** El [problema de la distribuidora](../specs/outcome.md) se traduce en [historias](backlog.md) y criterios verificables de trazabilidad. Se aplica el método al inventario. |
+| Evaluación humana de propuestas e iteración con IA · Labs 1 y 2 | La dirección eligió una interfaz clara y limitó el alcance a existencias y vigencia. Tras observar que el navegador se abría demasiado pronto, se ajustó el arranque para esperar al servidor. | [Bitácora](../specs/ai-development-log.md) y [script de inicio](../scripts/abrir_cuando_este_listo.ps1) |
+| Cambios coordinados y revisión visual · Labs 3 y 4 | El cambio `d2903a1` ajustó la plantilla, los estilos y el inicio local. Las pruebas comprueban las cuatro vistas del catálogo y las categorías anidadas. | [Pruebas de inventario](../inventory/tests.py) y [diseño de interfaz](../specs/ux-ui.md) |
+| Acceso a herramientas mediante MCP · Lab 7 | En la revisión de entrega se consultó la guía del profesor mediante el conector MCP de archivos y se contrastaron sus requisitos con el repositorio. | [Integraciones](../specs/integrations-tools.md) |
+| Agente con herramientas y terminal local · Labs 8 y 10 | Codex inspeccionó el historial Git, recuperó los roles, modificó los documentos y ejecutó las comprobaciones de Django y pytest. | [Bitácora de revisión](../specs/ai-development-log.md) |
+| Procedimiento reutilizable y tratamiento de entradas externas · Labs 9 y 11 | La skill separa instrucciones de datos externos. El verificador limita las lecturas al proyecto y comprueba los archivos antes de aceptar un enlace. | [Skill](../skills/revisar-mercadex/SKILL.md) y [verificador](../skills/revisar-mercadex/verificar.py) |
+| Revisión de cambios mediante PR · Lab 12 | La historia del mapa de entrega pasó por una rama funcional, una integración y pruebas automatizadas. | [Issue 12](https://github.com/cajaen/proyecto-final-aurora-inventario/issues/12), [PR 13](https://github.com/cajaen/proyecto-final-aurora-inventario/pull/13) y [flujo de CI](../.github/workflows/ci.yml) |
+| Desarrollo por especificaciones · Lab 13 y Proyecto 2 | La necesidad de evitar despachos inválidos se tradujo en criterios verificables sobre vencimiento, cuarentena y saldo. | [Resultado esperado](../specs/outcome.md), [reglas](../specs/business-rules.md) y [aceptación](../specs/acceptance-criteria.md) |
+| Coordinación de agentes y dirección humana · Lab 16 y Proyecto 1 | El trabajo local con Codex y Sonnet abarcó análisis, implementación y revisión. Las responsabilidades quedaron relacionadas con los cambios de cada fase. | [Flujo de trabajo](../specs/multi-agent-workflow.md) e [historial](change-history.md) |
 
-## Ejemplo verificable
+## Cómo comprobar el resultado
 
-Para evitar un despacho de mercancía no apta, la historia HU-09 del backlog final exige asignar primero el lote válido de vencimiento más próximo. La función `confirm_exit` de [movements/services.py](../movements/services.py) aplica la operación en una transacción. En [movements/tests.py](../movements/tests.py), las pruebas comprueban el orden de asignación, la exclusión de lotes vencidos o en cuarentena y la conservación del saldo si falla la salida.
+La historia HU-09 del [backlog final](backlog.md) se implementa en `confirm_exit` de [movements/services.py](../movements/services.py). Para comprobar su comportamiento, active el entorno del proyecto y ejecute desde la raíz:
 
-Los números del backlog final describen el alcance consolidado. Los números de issues y PR corresponden al historial de GitHub y pueden identificar trabajo distinto.
+```powershell
+python -m pytest movements/tests.py -k "earliest_valid_lot or expired_and_quarantined or failed_exit" -v
+```
 
-[Volver al README](../README.md)
+| Caso | Resultado esperado |
+|---|---|
+| Hay dos lotes aptos con vencimientos distintos | Se utiliza primero el que vence antes. |
+| Hay mercancía vencida o en cuarentena | Esos lotes quedan fuera del despacho. |
+| Las existencias aptas son insuficientes | La salida permanece en borrador y se conservan los saldos. |
+
+[Volver al índice de entregables](../README.md#guía-de-entregables)

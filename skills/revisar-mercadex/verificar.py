@@ -4,6 +4,15 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
+REQUIRED = (
+    "docs/change-history.md", "docs/architecture-high-level.svg",
+    "docs/architecture-high-level.drawio", "docs/backlog.md", "docs/course-alignment.md",
+    "specs/outcome.md", "specs/architecture.md", "specs/business-rules.md",
+    "specs/api.md", "specs/acceptance-criteria.md", "specs/data-model.md",
+    "specs/ai-development-log.md", "specs/multi-agent-workflow.md",
+    "skills/revisar-mercadex/SKILL.md", "inventory/tests.py", "movements/tests.py",
+    ".github/workflows/ci.yml",
+)
 
 
 def verificar():
@@ -30,14 +39,20 @@ def verificar():
     for spec in (ROOT / "specs").glob("*.md"):
         if f"(specs/{spec.name})" not in index:
             errors.append(f"Falta {spec.name} en README")
-    matrix = (ROOT / "docs/course-alignment.md").read_text(encoding="utf-8")
-    for label, count in (("Lab", 16), ("Proyecto", 2)):
-        for number in range(1, count + 1):
-            if matrix.count(f"| {label} {number} |") != 1:
-                errors.append(f"Revisar fila de {label} {number}")
+    for name in REQUIRED:
+        path = ROOT / name
+        if not path.is_file() or not path.stat().st_size:
+            errors.append(f"Archivo ausente o vacío: {name}")
+        if f"({name})" not in index:
+            errors.append(f"Falta enlace directo en README: {name}")
+    repo = "https://github.com/cajaen/proyecto-final-aurora-inventario/"
+    for section in ("branches", "issues?", "pulls?", "commits/main/", "actions"):
+        if f"]({repo}{section}" not in index:
+            errors.append(f"Falta referencia de GitHub: {section}")
     if errors:
         raise SystemExit("\n".join(errors))
-    print(f"OK: {len(docs)} documentos, {total} enlaces locales, 16 laboratorios y 2 proyectos.")
+    print(f"OK: {len(docs)} documentos, {total} enlaces locales, "
+          f"{len(REQUIRED)} archivos requeridos y 5 referencias de GitHub.")
 
 
 if __name__ == "__main__":

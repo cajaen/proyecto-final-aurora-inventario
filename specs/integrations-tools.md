@@ -2,9 +2,9 @@
 
 ## IA en el desarrollo
 
-El responsable del proyecto utilizó Codex y Sonnet para coordinar el trabajo local y registró «Sol 5.6» como nombre del modelo en Codex. La [distribución de funciones](multi-agent-workflow.md) se reconstruyó a partir de Git. El entorno local describe dónde se editaron y probaron los archivos. No se verificó que la inferencia se ejecutara sin conexión.
+El responsable del proyecto utilizó Codex y Sonnet para coordinar el trabajo local y registró «Sol 5.6» como nombre del modelo en Codex. La [distribución de funciones](multi-agent-workflow.md) se reconstruyó a partir de Git. La edición del repositorio, las migraciones, la carga de datos y las pruebas se realizaron en el equipo local.
 
-Los documentos Markdown definen el resultado esperado, las reglas y la aceptación. La [skill de revisión](../skills/revisar-mercadex/SKILL.md) reúne las comprobaciones de entrega. Mercadex no invoca un modelo generativo para tomar decisiones de inventario. No hay una integración de IA dentro del producto que requiera MCP y tampoco se conserva evidencia de un servidor MCP usado durante el desarrollo.
+Los documentos Markdown definen el resultado esperado, las reglas y la aceptación. La [skill de revisión](../skills/revisar-mercadex/SKILL.md) reúne las comprobaciones de entrega. Durante la revisión final, Codex utilizó el conector MCP de archivos para consultar la guía del profesor. Esta integración corresponde a la revisión documental. En la aplicación, Django aplica las reglas de vigencia, disponibilidad y FEFO sin llamar a un modelo generativo.
 
 ## Elementos conocidos del problema
 

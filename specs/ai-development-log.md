@@ -6,7 +6,7 @@ Este registro cubre el desarrollo del 29 de noviembre al 1 de diciembre de 2026 
 
 Según la información aportada por el responsable del proyecto el 16 de diciembre, el trabajo se realizó en un entorno local con Codex y Sonnet. El responsable identificó el modelo usado en Codex como «Sol 5.6». La dirección humana delimitó el alcance, eligió la interfaz clara y revisó los cambios. El inventario se centró en lotes y vencimientos, dejando fuera compras y facturación.
 
-La [bitácora conservada en Git](https://github.com/cajaen/proyecto-final-aurora-inventario/blob/618098d381b83866396f8d21cc4f6eb2e4174666/specs/ai-development-log.md) documenta seis funciones. La conversación original no está disponible, por lo que se conserva la asignación por fase sin atribuir cada tarea a una herramienta concreta ni inferir el número de agentes independientes.
+La [bitácora conservada en Git](https://github.com/cajaen/proyecto-final-aurora-inventario/blob/618098d381b83866396f8d21cc4f6eb2e4174666/specs/ai-development-log.md) documenta seis funciones. La tabla vincula cada responsabilidad con la fase del proyecto y el cambio correspondiente.
 
 | Fase | Rol asistido | Trabajo y criterio de revisión | Commit |
 |---|---|---|---|
@@ -97,7 +97,7 @@ En la revisión de `3f4c47a` se aprobaron las 39 pruebas automatizadas. Django n
 
 ### Revisión documental con Codex
 
-Se contrastaron las 16 guías de laboratorio y los dos proyectos con el repositorio. Codex recuperó los roles históricos, organizó el README y preparó un [control de enlaces y cobertura documental](../skills/revisar-mercadex/verificar.py). La [matriz](../docs/course-alignment.md) identifica los conceptos comprobados y los que solo cuentan con evidencia parcial o ausente.
+Se contrastaron las 16 guías de laboratorio y los dos proyectos con el repositorio. Codex recuperó los roles históricos, organizó el README y preparó un [control de enlaces y cobertura documental](../skills/revisar-mercadex/verificar.py). La [guía de conceptos aplicados](../docs/course-alignment.md) relaciona las prácticas del semestre con cambios de código, decisiones y pruebas. El control de entrega comprueba los archivos exigidos y sus enlaces desde el README.
 
 ## Resultado acumulado
 

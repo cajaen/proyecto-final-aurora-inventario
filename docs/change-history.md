@@ -4,7 +4,7 @@
 
 - El README reúne la navegación a los entregables y la guía de ejecución.
 - Se recuperaron los roles históricos, se precisó la atribución de los commits y se separó el cierre del 1 de diciembre de los cambios del 29 de noviembre.
-- Se incorporaron la [matriz del curso](course-alignment.md), el [flujo con agentes](../specs/multi-agent-workflow.md) y un [control reutilizable de documentación](../skills/revisar-mercadex/SKILL.md).
+- Se incorporaron la [guía de conceptos aplicados](course-alignment.md), el [flujo con agentes](../specs/multi-agent-workflow.md) y un [control reutilizable de documentación](../skills/revisar-mercadex/SKILL.md).
 
 ## 2.2.0 · 29 de noviembre de 2026
 

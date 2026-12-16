@@ -10,10 +10,12 @@ Una distribuidora necesita saber cuántas unidades puede despachar, dónde está
 
 ## Guía de entregables
 
+Para seguir un caso de principio a fin, revise la [regla de despacho](specs/business-rules.md), su implementación en [confirm_exit](movements/services.py) y las [pruebas de FEFO](movements/tests.py).
+
 | Qué revisar | Evidencia |
 |---|---|
 | Problema, alcance y resultado esperado | [Outcome](specs/outcome.md) · [Backlog final](docs/backlog.md) |
-| Aplicación de los 16 laboratorios y dos proyectos | [Matriz de conceptos y evidencias](docs/course-alignment.md) |
+| Conceptos del semestre | [Aplicación práctica de los laboratorios y proyectos](docs/course-alignment.md) |
 | Coordinación y control de calidad | [Flujo de trabajo con agentes](specs/multi-agent-workflow.md) · [Procedimiento reutilizable de revisión](skills/revisar-mercadex/SKILL.md) |
 | Ramas e historias de usuario | [Ramas](https://github.com/cajaen/proyecto-final-aurora-inventario/branches) · [Issues cerrados](https://github.com/cajaen/proyecto-final-aurora-inventario/issues?q=is%3Aissue%20is%3Aclosed) |
 | Contribuciones y revisión humana | [Historial de commits](https://github.com/cajaen/proyecto-final-aurora-inventario/commits/main/) · [Convención de atribución](specs/ai-development-log.md#cómo-interpretar-los-commits) |
@@ -22,14 +24,15 @@ Una distribuidora necesita saber cuántas unidades puede despachar, dónde está
 | Diseño técnico | [Arquitectura](specs/architecture.md) · [Diagrama final](docs/architecture-high-level.svg) · [Modelo de datos](specs/data-model.md) |
 | Comportamiento esperado | [Reglas de negocio](specs/business-rules.md) · [Contratos de aplicación](specs/api.md) · [Criterios de aceptación](specs/acceptance-criteria.md) |
 | Interfaz y configuración | [UX/UI](specs/ux-ui.md) · [Seguridad](specs/security.md) · [Integraciones y herramientas](specs/integrations-tools.md) |
-| Pruebas unitarias y automatizadas | [Estrategia](specs/testing.md) · [Pruebas de movimientos](movements/tests.py) · [GitHub Actions](https://github.com/cajaen/proyecto-final-aurora-inventario/actions) · [Flujo de CI](.github/workflows/ci.yml) |
+| Pruebas unitarias | [Modelos de inventario](inventory/tests.py) · [Permisos y perfiles](accounts/tests.py) |
+| Pruebas automatizadas | [Estrategia](specs/testing.md) · [Pruebas de movimientos](movements/tests.py) · [GitHub Actions](https://github.com/cajaen/proyecto-final-aurora-inventario/actions) · [Flujo de CI](.github/workflows/ci.yml) |
 | Ejecución y despliegue | [Iniciador para Windows](INICIAR_MERCADEX.bat) · [Guía de despliegue](docs/deployment.md) |
 
 **Ejemplo de trazabilidad.** La [solicitud de un mapa para destinatarios](https://github.com/cajaen/proyecto-final-aurora-inventario/issues/12) se desarrolló en la rama `feat/hu-13-mapa-destinatarios`. El [PR #13](https://github.com/cajaen/proyecto-final-aurora-inventario/pull/13) integró el cambio en [`3f4c47a`](https://github.com/cajaen/proyecto-final-aurora-inventario/commit/3f4c47a2eea22a227a4656224ee0021df1cb0778). La prueba `test_recipient_detail_shows_delivery_map_for_registered_address` comprueba que la ficha incluya el mapa cuando hay una dirección registrada.
 
 ## Desarrollo con IA
 
-El trabajo se realizó en un entorno local con Codex y Sonnet. El responsable del proyecto identificó el modelo de Codex como «Sol 5.6». La [bitácora](specs/ai-development-log.md) relaciona seis roles con sus tareas, decisiones y commits, desde el análisis hasta el despliegue.
+El trabajo se realizó en un entorno local con Codex y Sonnet. El modelo indicado para Codex fue «Sol 5.6». La dirección humana estableció el alcance, evaluó las propuestas y revisó los cambios. La [bitácora](specs/ai-development-log.md) relaciona seis roles con sus tareas, decisiones y commits, desde el análisis hasta el despliegue.
 
 En los 23 commits hasta `3f4c47a`, cinco llevan la marca `feat(agent)`. Los otros 18 pasaron por revisión humana según el responsable del proyecto. La revisión humana puede incluir código asistido por IA.
 
@@ -104,7 +107,7 @@ El mapa de destinatarios utiliza Google Maps y requiere conexión. El alcance de
 
 ## Pruebas
 
-Para revisar la documentación antes de entregar, ejecute `python skills/revisar-mercadex/verificar.py` desde la raíz del proyecto. El control comprueba los enlaces internos, las especificaciones y la cobertura documental de las guías del curso.
+Para revisar la documentación antes de entregar, ejecute `python skills/revisar-mercadex/verificar.py` desde la raíz del proyecto. El control comprueba los enlaces internos, la presencia de los entregables y las referencias a GitHub. El resultado de las pruebas y las integraciones se consulta por separado en GitHub Actions.
 
 El 16 de diciembre de 2026, la versión `3f4c47a` superó **39 pruebas** y las comprobaciones de Django. Para repetir la verificación local, ejecute los siguientes comandos.
 
